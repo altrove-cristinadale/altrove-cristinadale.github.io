@@ -1,0 +1,147 @@
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy=o=>JSON.parse(JSON.stringify(o)),ADMIN=document.body.classList.contains('admin'),REPO='altrove-cristinadale/altrove-cristinadale.github.io',LIVE='https://altrove-cristinadale.github.io/';
+let S=null,ed=false,token='',fresh=new Map(),open=null,undo=[],timer=0,saving=false,dirty=false;
+let shotsWait=()=>{};
+const NEW={guides:()=>({id:'g'+Date.now().toString(36),n:'Nuovo posto',d:'Una riga per descriverlo',when:'In preparazione',img:'madeira-06',shots:['madeira-06'],intro:'Racconta perché vale la pena andarci.',steps:[{t:'Prima tappa',d:'Cosa si vede'}]}),consult:()=>({t:'Nuova consulenza',d:'Descrivila in una frase',b:'Contattami'}),def:()=>({t:'Nuova voce',d:'Scrivi qui la descrizione'}),one:()=>({t:'Nuova voce'})};
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S),set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
+const src=v=>fresh.has(v)?fresh.get(v).url:'img/'+String(v).replace(/[^\w-]/g,'')+'.jpg';
+const e=(tag,p,cls='')=>`<${tag} data-p="${p}"${cls&&` class="${cls}"`}${ed?' contenteditable="plaintext-only"':''}>${esc(get(p))}</${tag}>`;
+const b=(p,pick,w='',on='')=>ed?`<span class="btn ${w}">${e('span',p)}</span>`:`<button class="btn ${w}" type="button" data-pick="${esc(pick)}"${on}>${e('span',p)}</button>`;
+const act=(a,p,l,c='')=>`<button type="button" class="${c}" data-act="${a}" data-path="${p}">${l}</button>`;
+const ctl=(p)=>ed?`<div class="ctl">${act('up',p,'↑ Su')}${act('down',p,'↓ Giù')}${act('del',p,'Elimina','del')}</div>`:'';
+const add=(p,l)=>ed?`<div class="ctl">${act('add',p,'+ '+l)}</div>`:'';
+const pos=p=>{const x=S.pos[p]||[50,50];return `${x[0]}% ${x[1]}%`};
+const photo=(p,alt)=>`<div class="photo"><img src="${src(get(p))}" alt="${esc(alt)}" style="object-position:${pos(p)}">${ed?`<div class="ctl">${act('img',p,'Cambia foto')}${['left:←','up2:↑','down2:↓','right:→'].map(x=>x.split(':')).map(x=>act('pos-'+x[0],p,x[1])).join('')}</div>`:''}</div>`;
+const ul=(l,x)=>`<ul>${S[l].map((_,i)=>`<li>${e('span',l+'.'+i+'.t')}${ctl(l+'.'+i)}</li>`).join('')}</ul>${add(l,'Aggiungi voce')}`;
+const SEC={
+itinerari:()=>`<section class="band" id="itinerari"><div class="in"><div class="top">${e('h2','t.itT')}${e('p','t.itP')}</div><div class="lead">${e('h3','t.guT')}${e('p','t.guP')}</div>
+<div class="trips">${S.guides.map((g,i)=>{const p='guides.'+i,T=ed?'div':'button';return `<${T} class="trip" ${ed?'':'type="button"'} data-i="${i}"><img src="${src(g.img)}" alt="" style="object-position:${pos(p+'.img')}">${ed?`<span><div class="ctl">${act('open',p,'Apri la scheda')}${act('img',p+'.img','Cambia foto')}${act('up',p,'←')}${act('down',p,'→')}${act('del',p,'Elimina','del')}</div></span>`:''}${e('span',p+'.n','n')}${e('span',p+'.d','d')}${e('span',p+'.when','d')}</${T}>`}).join('')}</div>${add('guides','Aggiungi un posto')}
+<div class="more solo"><div>${e('h3','t.miT')}${e('p','t.miP')}</div><div>${ul('custom')}${b('t.miB','misura')}</div></div>
+${S.hide.includes('mini')&&!ed?'':`${ed?`<div class="sec"><b>Riquadro mini guida gratuita</b><div class="ctl">${act('hide','mini',S.hide.includes('mini')?'Mostra':'Nascondi')}</div></div>`:''}<div class="free${S.hide.includes('mini')?' off':''}"><p>${e('b','t.frT')} ${e('span','t.frP')}</p>${b('t.frB','mini','w')}</div>`}</div></section>`,
+'foto-viaggio':()=>`<section class="split" id="foto-viaggio">${photo('img.foto','Una delle foto di viaggio di Cristina')}<div>${e('h2','t.foT')}${e('p','t.foP')}<dl>${S.photo.map((_,i)=>`${e('dt','photo.'+i+'.t')}${e('dd','photo.'+i+'.d')}${ed?'<dd>'+ctl('photo.'+i)+'</dd>':''}`).join('')}</dl>${add('photo','Aggiungi voce')}${b('t.foB','f:'+(S.guides[0]?.id||''))}</div></section>`,
+consulenza:()=>`<section class="split rev" id="consulenza"><div>${e('h2','t.coT')}${e('p','t.coP')}<dl>${S.consult.map((_,i)=>`${e('dt','consult.'+i+'.t')}${e('dd','consult.'+i+'.d')}<dd>${b('consult.'+i+'.b','c:'+i,i?'w':'')}${ctl('consult.'+i)}</dd>`).join('')}</dl>${add('consult','Aggiungi consulenza')}</div>${photo('img.cons','Uno dei ritratti di Cristina')}</section>`,
+lezioni:()=>`<section class="band dark" id="lezioni"><div class="in les"><div>${e('h2','t.leT')}${e('p','t.leP')}${b('t.leB','lez')}</div><div>${e('h3','t.leN')}<ul>${S.lessons.map((_,i)=>`<li>${e('b','lessons.'+i+'.t')}${e('span','lessons.'+i+'.d')}${ctl('lessons.'+i)}</li>`).join('')}</ul>${add('lessons','Aggiungi videolezione')}</div></div></section>`,
+chi:()=>`<section class="band" id="chi"><div class="in me"><div>${e('h2','t.chT')}${e('p','t.chP')}</div>${photo('img.chi','Una foto scelta da Cristina')}</div></section>`,
+domande:()=>`<section class="band faq" id="domande"><div class="in">${e('h2','t.faT')}<div>${S.faq.map((_,i)=>{const p='faq.'+i;return ed?`<div class="fq">${e('b',p+'.t')}${e('p',p+'.d')}${ctl(p)}</div>`:`<details${i?'':' open'}><summary>${e('span',p+'.t')}</summary>${e('p',p+'.d')}</details>`}).join('')}${add('faq','Aggiungi domanda')}</div></div></section>`,
+prenota:()=>`<section class="band" id="prenota"><div class="in ct"><h2 id="ct" tabindex="-1">${e('span','t.reT')}</h2>${e('p','t.reP')}<p id="topic"></p>${ed?e('span','t.email','mail'):`<a class="mail" data-mail href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}<div class="acts">${ed?`<span class="btn">${e('span','t.reB')}</span>`:`<a class="btn" data-mail href="mailto:${esc(S.t.email)}">${e('span','t.reB')}</a><button class="btn w" type="button" id="copy">Copia l’indirizzo</button>`}</div></div></section>`};
+const services=()=>[['mini','Mini guida gratuita'],...S.guides.map(g=>['g:'+g.id,'Guida: '+g.n]),...S.guides.map(g=>['f:'+g.id,'Guida fotografica: '+g.n]),['misura',S.t.miT],...S.consult.map((c,i)=>['c:'+i,'Consulenza: '+c.t]),['lez','Videolezione con il telefono']];
+function draw(){
+ for(const k in S.t)S.t[k]=String(S.t[k]).replace(/altrove_CD/g,'Altrove');
+ document.body.classList.toggle('ed',ed);
+ $('note').innerHTML=e('p','t.note');
+ $('logo').innerHTML='<img src="logo-menu.svg" alt="Altrove">';
+ const order=[...S.order.filter(k=>SEC[k]),...Object.keys(SEC).filter(k=>!S.order.includes(k))];S.order=order;
+ $('nav').innerHTML=order.filter(k=>ed||!S.hide.includes(k)).map(k=>`<a href="#${k}">${e('span','t.n_'+k)}</a>`).join('');
+ $('hero').innerHTML=`<div><h1 class="mark"><img src="logo.svg" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#itinerari">${e('span','t.heroB1')}</a><a class="btn w" href="#prenota">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
+ $('secs').innerHTML=order.map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
+ $('foot').innerHTML=`${e('p','t.ftT','big')}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
+ if(ADMIN){$('back').hidden=!ed;$('back').disabled=!undo.length}
+ document.title=ADMIN?'Modifica il sito':'Altrove, di Cristina D’Alessandro';
+ if(open!==null)S.guides[open]?guide():(dlg.close());
+}
+const dlg=$('dlg');
+
+function guide(){const g=S.guides[open],p='guides.'+open,h=$('dbody').querySelector('.shots')?.scrollLeft||0;
+ $('dbody').innerHTML=`<div class="shots" tabindex="0" aria-label="Foto di ${esc(g.n)}">${g.shots.map((s,i)=>`<div class="photo"><img src="${src(s)}" alt="${esc(g.n)}, foto ${i+1}">${ed?`<div class="ctl">${act('img',p+'.shots.'+i,'Cambia')}${act('up',p+'.shots.'+i,'←')}${act('down',p+'.shots.'+i,'→')}${act('del',p+'.shots.'+i,'Elimina','del')}</div>`:''}</div>`).join('')}</div>${ed?`<div class="ctl" style="padding:0 24px">${act('addimg',p+'.shots','+ Aggiungi foto')}</div>`:''}
+ <div class="det"><div class="full">${e('h2',p+'.n')}${e('p',p+'.intro')}${e('b',p+'.when')}<div class="acts">${b('t.guB1','g:'+g.id)}</div></div><div>${e('h3','t.inT')}${ul('inside')}</div>
+ <div style="grid-column:1/-1">${e('h3','t.asT')}<ul>${g.steps.map((_,i)=>`<li>${e('b',p+'.steps.'+i+'.t')}<br>${e('span',p+'.steps.'+i+'.d')}${ctl(p+'.steps.'+i)}</li>`).join('')}</ul>${add(p+'.steps','Aggiungi tappa')}</div></div>`;
+ $('dbody').querySelector('.shots').scrollLeft=h;if(!dlg.open){dlg.showModal();dlg.scrollTop=0;shotsWait()}}
+dlg.addEventListener('close',()=>{open=null;if(ed)draw()});
+const say=t=>{$('state').textContent=t};
+const mark=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift();$('back').disabled=false};
+const later=()=>{dirty=true;$('pub').disabled=saving;say('Modifiche non ancora pubblicate')};
+async function api(path,body,method){const r=await fetch('https://api.github.com/repos/'+REPO+'/'+path,{method:method||(body?'POST':'GET'),cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});return r.json()}
+const b64=bl=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.onerror=j;f.readAsDataURL(bl)});
+let base='';
+async function load(){base=(await api('git/ref/heads/main')).object.sha;const f=await api('contents/content/site.json?ref='+base);S=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}
+async function publish(){if(saving||!dirty)return;saving=true;$('pub').disabled=true;say('Pubblico…');const text=JSON.stringify(S,null,1),used=new Set([...Object.values(S.img),...S.guides.flatMap(g=>[g.img,...g.shots])]);dirty=false;
+ try{const head=(await api('git/ref/heads/main')).object.sha;
+  if(head!==base){const now=await api('contents/content/site.json?ref='+head),was=await api('contents/content/site.json?ref='+base);if(now.sha!==was.sha)throw Object.assign(new Error('conflict'),{status:409});base=head}
+  const c=await api('git/commits/'+head),tree=[{path:'content/site.json',mode:'100644',type:'blob',content:text}],sent=[];
+  for(const[k,v]of fresh)if(!v.done&&used.has(k)){tree.push({path:'img/'+k+'.jpg',mode:'100644',type:'blob',sha:(await api('git/blobs',{content:await b64(v.blob),encoding:'base64'})).sha});sent.push(v)}
+  const t=await api('git/trees',{base_tree:c.tree.sha,tree}),n=await api('git/commits',{message:'Modifiche dal sito',tree:t.sha,parents:[head]});
+  await api('git/refs/heads/main',{sha:n.sha},'PATCH');base=n.sha;for(const v of sent)v.done=true;
+  say(dirty?'Pubblicato. Hai altre modifiche da pubblicare':'Pubblicato: online tra un paio di minuti')
+ }catch(x){dirty=true;say(x.status===409||x.status===422?'Il sito è stato cambiato da un’altra finestra: ricarica la pagina':x.status===401||x.status===403||x.status===404?'La chiave non permette di pubblicare: esci e rientra con una chiave valida':'Non pubblicato: controlla internet e riprova')}
+ saving=false;$('pub').disabled=!dirty}
+let last='';
+document.addEventListener('focusin',x=>{const t=x.target.closest?.('[data-p]');if(ed&&t){last=JSON.stringify(S)}});
+document.addEventListener('input',x=>{const t=x.target.closest?.('[data-p]');if(!ed||!t)return;if(last){undo.push(last);last='';$('back').disabled=false}
+ let v=t.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,'');if(!v.trim()){v='';t.innerHTML=''}set(t.dataset.p,v);later();
+ for(const o of document.querySelectorAll(`[data-p="${CSS.escape(t.dataset.p)}"]`))if(o!==t)o.textContent=v});
+document.addEventListener('keydown',x=>{const t=x.target.closest?.('[data-p]');if(ed&&t&&x.key==='Enter'&&!/^(P|DD)$/.test(t.tagName)){x.preventDefault();t.blur()}});
+document.addEventListener('paste',x=>{if(ed&&x.target.closest?.('[data-p]')){x.preventDefault();document.execCommand('insertText',false,x.clipboardData.getData('text/plain'))}});
+const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]);i.oncancel=()=>r(null);i.click()});
+async function upload(){const f=await pickFile();if(!f)return null;say('Preparo la foto…');
+ try{const m=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1800/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);
+ const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));if(!bl)throw 0;const id='foto-'+Date.now().toString(36);fresh.set(id,{blob:bl,url:URL.createObjectURL(bl)});return id}catch(x){say('Foto non caricata: prova con un file JPG o PNG');return null}}
+async function doAct(a,p){
+ if(a==='open'){open=+p.split('.')[1];return guide()}
+ if(a==='img'||a==='addimg'){const v=await upload();if(!v)return;mark();if(a==='img'){set(p,v);delete S.pos[p]}else get(p).push(v)}
+ else if(a.startsWith('pos-')){mark();const x=[...(S.pos[p]||[50,50])],d={left:[0,-10],right:[0,10],up2:[1,-10],down2:[1,10]}[a.slice(4)];x[d[0]]=Math.max(0,Math.min(100,x[d[0]]+d[1]));S.pos[p]=x}
+ else if(a==='add'){mark();const l=get(p);l.push((NEW[p]||(p==='inside'||p==='custom'?NEW.one:NEW.def))())}
+ else if(a==='hide'){mark();S.hide=S.hide.includes(p)?S.hide.filter(k=>k!==p):[...S.hide,p]}
+ else if(a==='sup'||a==='sdown'){const i=S.order.indexOf(p),j=i+(a==='sup'?-1:1);if(j<0||j>=S.order.length)return;mark();[S.order[i],S.order[j]]=[S.order[j],S.order[i]]}
+ else{const k=p.split('.'),i=+k.pop(),l=get(k.join('.')),j=i+(a==='up'?-1:1);
+  if(a==='del'){if(l.length<2&&/shots$/.test(k.join('.')))return say('Serve almeno una foto');mark();l.splice(i,1)}else{if(j<0||j>=l.length)return;mark();[l[i],l[j]]=[l[j],l[i]]}
+  if(k[0]==='guides'&&k.length===1){const q={};for(const[x,v]of Object.entries(S.pos)){const m=x.match(/^guides\.(\d+)\.img$/);if(!m){q[x]=v;continue}let n=+m[1];if(a==='del'){if(n===i)continue;if(n>i)n--}else if(n===i)n=j;else if(n===j)n=i;q[`guides.${n}.img`]=v}S.pos=q}}
+ later();draw();}
+const go=v=>{open=null;if(dlg.open)dlg.close();const n=(services().find(o=>o[0]===v)||[])[1]||'';if(!$('prenota'))return;$('topic').textContent=n&&'Mi scrivi per: '+n;for(const a of document.querySelectorAll('[data-mail]'))a.href='mailto:'+S.t.email+(n?'?subject='+encodeURIComponent(n):'');$('prenota').scrollIntoView();$('ct').focus({preventScroll:true})};
+document.addEventListener('click',x=>{const t=x.target;
+ const a=t.closest('[data-act]');if(a){x.preventDefault();return doAct(a.dataset.act,a.dataset.path)}
+ if(t.closest('.close')||t===dlg)return dlg.close();
+ if(ed){if(t.closest('main a,header a,footer a'))x.preventDefault();return}
+ const h=t.closest('a[href^="#"]');if(ADMIN&&h){x.preventDefault();document.getElementById(h.getAttribute('href').slice(1))?.scrollIntoView();return}
+ if(t.id==='copy')return copyMail(t);
+ const p=t.closest('[data-pick]');if(p)return go(p.dataset.pick);
+ const c=t.closest('.trip');if(c){open=+c.dataset.i;guide()}});
+if(ADMIN){
+ $('edit').onclick=()=>{ed=!ed;$('edit').textContent=ed?'Guarda come viene':'Torna a modificare';draw()};
+ $('back').onclick=()=>{const u=undo.pop();if(!u)return;S=JSON.parse(u);later();draw()};
+ $('pub').onclick=publish;
+ $('out').onclick=()=>{if(dirty&&!confirm('Hai modifiche non pubblicate. Vuoi uscire e perderle?'))return;dirty=false;try{localStorage.removeItem('altrove_key');sessionStorage.removeItem('altrove_key')}catch{}location.reload()};
+ document.addEventListener('error',x=>{const i=x.target,m=i.tagName==='IMG'&&!i.dataset.r&&/\/img\/([\w-]+\.jpg)$/.exec(i.src);if(m){i.dataset.r=1;i.src='https://raw.githubusercontent.com/'+REPO+'/main/img/'+m[1]}},true);
+}
+addEventListener('beforeunload',x=>{if(dirty||saving)x.preventDefault()});
+const copyMail=async t=>{try{await navigator.clipboard.writeText(S.t.email);t.textContent='Copiato'}catch{t.textContent='Seleziona e copia l’indirizzo'}setTimeout(()=>t.textContent='Copia l’indirizzo',2500)};
+const show=()=>document.body.classList.remove('wait');
+async function enter(k,keep){token=k;await load();await api('git/blobs',{content:'ok',encoding:'utf-8'});
+ try{(keep?localStorage:sessionStorage).setItem('altrove_key',k)}catch{}
+ $('login').hidden=true;$('bar').hidden=false;ed=true;draw();show();say('Tocca un testo per cambiarlo')}
+if(ADMIN){let k='',kept=false;try{k=localStorage.getItem('altrove_key')||'';kept=!!k;k=k||sessionStorage.getItem('altrove_key')||''}catch{}
+ const bad=x=>{token='';$('login').hidden=false;$('err').textContent=x.status===401?'Questa chiave non è valida o è scaduta.':x.status===403||x.status===404?'La chiave non può modificare questo sito. Controlla i punti 3, 5 e 6 qui sotto.':'Non riesco a collegarmi. Controlla internet e riprova.'};
+ if(k)enter(k,kept).catch(bad);else $('login').hidden=false;
+ $('form').onsubmit=async x=>{x.preventDefault();const v=$('key').value.trim();if(!v)return;$('err').textContent='';$('go').disabled=true;try{await enter(v,$('rem').checked);$('key').value=''}catch(z){bad(z)}$('go').disabled=false};
+}else{
+ const L=$('load'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=n=>new Promise(r=>setTimeout(r,n)),loaded=l=>Promise.race([wait(8000),Promise.all(l.map(i=>i.decode().catch(()=>{})))]);let turn=0;
+ const out=async()=>{const n=turn;L.classList.add('out');await wait(620);if(n===turn)L.hidden=true};
+ const born=performance.now();let seen=false;try{seen=!!sessionStorage.getItem('altrove_visto');sessionStorage.setItem('altrove_visto','1')}catch{}
+ // apertura: la macchina diventa la o, il nome compare e va al suo posto
+ async function intro(){const cam=L.querySelector('img'),mark=document.querySelector('.hero .mark img'),logo=new Image();logo.src='logo.svg';logo.alt='';logo.className='nome';
+  await Promise.race([wait(6000),Promise.all([logo.decode().catch(()=>{}),mark.decode().catch(()=>{}),document.querySelector('.hero .photo img')?.decode().catch(()=>{}),wait(Math.max(0,(seen?700:2600)-(performance.now()-born)))])]);
+  const to=mark.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
+  if(!cam.animate||location.hash||scrollY>5||to.bottom>vh+to.height||!to.width)return out();
+  const w=Math.min(vw*.84,640),h=w*1230/4265,x=(vw-w)/2,y=(vh-h)/2;Object.assign(logo.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});L.append(logo);
+  const c=cam.getBoundingClientRect(),k=(w/4265)/(c.width/1600),dx=x+w*0.5812-(c.left+c.width/2),dy=y+h*0.522-(c.top+c.height*.5059),e='cubic-bezier(.5,0,.2,1)',l=(0.5812*100-7.4).toFixed(1),r=(100-0.5812*100-7.6).toFixed(1);
+  cam.style.transformOrigin='50% 50.59%';mark.style.visibility='hidden';
+  try{
+   cam.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${k})`,opacity:1}],{duration:600,easing:e,fill:'forwards'});
+   logo.style.clipPath=`inset(0 ${r}% 0 ${l}%)`;
+   await logo.animate([{opacity:0},{opacity:1}],{duration:180,delay:520,fill:'both'}).finished;cam.style.visibility='hidden';
+   await logo.animate([{clipPath:`inset(0 ${r}% 0 ${l}%)`},{clipPath:'inset(0 0% 0 0%)'}],{duration:650,easing:'ease-out',fill:'forwards'}).finished;
+   await wait(seen?250:550);
+   const now=mark.getBoundingClientRect();
+   L.animate([{backgroundColor:'#fff'},{backgroundColor:'rgba(255,255,255,0)'}],{duration:700,delay:250,fill:'both'});
+   await logo.animate([{transform:'none'},{transform:`translate(${now.left-x}px,${now.top-y}px) scale(${now.width/w})`}],{duration:900,easing:e,fill:'forwards'}).finished;
+  }finally{mark.style.visibility='';L.hidden=true;logo.remove();cam.style.visibility='';for(const a of [...cam.getAnimations(),...L.getAnimations()])a.cancel()}}
+ const ready=()=>calm?out():intro().catch(out);
+ // durante la visita: solo se le foto non sono ancora arrivate
+ addEventListener('click',x=>{const a=x.target.closest?.('header a[href^="#"],.hero .acts a[href^="#"]');if(!a||calm||x.metaKey||x.ctrlKey||x.shiftKey)return;const id=a.getAttribute('href').slice(1),t=document.getElementById(id),miss=t?[...t.querySelectorAll('img')].filter(i=>!i.complete):[];if(!miss.length)return;x.preventDefault();
+  const n=++turn;L.classList.remove('out');L.classList.add('go');L.hidden=false;setTimeout(()=>{t.scrollIntoView({behavior:'instant'});history.pushState(null,'','#'+id)},300);Promise.all([loaded(miss),wait(900)]).then(()=>{if(n===turn)out()})});
+ shotsWait=async()=>{const box=$('dbody').querySelector('.shots'),miss=[...box.querySelectorAll('img')].filter(i=>!i.complete);if(!miss.length||calm)return;const all=loaded(miss);if(await Promise.race([all.then(()=>1),wait(220).then(()=>0)])||!box.isConnected)return;
+  const d=document.createElement('div');d.className='attesa';d.innerHTML='<img src="carica.svg" alt="">';d.style.height=box.offsetHeight+'px';box.before(d);await Promise.all([all,wait(700)]);d.classList.add('via');setTimeout(()=>d.remove(),400)};
+ fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw();show();ready();const h=location.hash.slice(1);if(h)document.getElementById(h)?.scrollIntoView()}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show();out()});
+}
+
+}
