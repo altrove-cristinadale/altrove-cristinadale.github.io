@@ -30,10 +30,10 @@ function draw(){
  for(const k in S.t)S.t[k]=String(S.t[k]).replace(/altrove_CD/g,'Altrove');
  document.body.classList.toggle('ed',ed);
  $('note').innerHTML=e('p','t.note');
- $('logo').innerHTML='<img class="ico" src="icona.svg" alt=""><img class="scr" src="logo-menu.svg" alt="Altrove">';
+ $('logo').innerHTML='<img class="ico" src="icona.svg?v=d49ff1" alt=""><img class="scr" src="logo-menu.svg?v=8f2e7c" alt="Altrove">';
  const order=[...S.order.filter(k=>SEC[k]),...Object.keys(SEC).filter(k=>!S.order.includes(k))];S.order=order;
  $('nav').innerHTML=order.filter(k=>ed||!S.hide.includes(k)).map(k=>`<a href="#${k}">${e('span','t.n_'+k)}</a>`).join('');
- $('hero').innerHTML=`<div><h1 class="mark"><img src="logo.svg" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#itinerari">${e('span','t.heroB1')}</a><a class="btn w" href="#prenota">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
+ $('hero').innerHTML=`<div><h1 class="mark"><img src="logo.svg?v=4dc6e8" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#itinerari">${e('span','t.heroB1')}</a><a class="btn w" href="#prenota">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
  $('secs').innerHTML=order.map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
  $('foot').innerHTML=`${e('p','t.ftT','big')}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
  if(ADMIN){$('back').hidden=!ed;$('back').disabled=!undo.length}
