@@ -120,6 +120,8 @@ if(ADMIN){let k='',kept=false;try{k=localStorage.getItem('altrove_key')||'';kept
  const ready=async()=>{await Promise.race([wait(6000),Promise.all([...[...document.querySelectorAll('.hero img')].map(i=>i.decode().catch(()=>{})),wait(calm?0:Math.max(0,(seen?900:2600)-(performance.now()-born)))])]);out()};
  // una sola scritta alla volta: in alto compare quando quella grande non si vede piu'
  const eye=()=>{const m=document.querySelector('.hero .mark');if(m)new IntersectionObserver(e=>document.body.classList.toggle('su',e[0].isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe(m)};
+ const M=$('menu'),apri=v=>{document.body.classList.toggle('menu',v);M.setAttribute('aria-expanded',v);M.setAttribute('aria-label',v?'Chiudi il menu':'Apri il menu')};M.onclick=()=>apri(!document.body.classList.contains('menu'));
+ addEventListener('click',x=>{if(!x.target.closest?.('#menu')&&(x.target.closest?.('nav a')||!x.target.closest?.('header nav')))apri(false)});addEventListener('keydown',x=>{if(x.key==='Escape'&&document.body.classList.contains('menu')){apri(false);M.focus()}});
  // durante la visita: solo se le foto non sono ancora arrivate
  addEventListener('click',x=>{const a=x.target.closest?.('header a[href^="#"],.hero .acts a[href^="#"]');if(!a||calm||x.metaKey||x.ctrlKey||x.shiftKey)return;const id=a.getAttribute('href').slice(1),t=document.getElementById(id),miss=t?[...t.querySelectorAll('img')].filter(i=>!i.complete):[];if(!miss.length)return;x.preventDefault();
   const n=++turn;L.classList.remove('out');L.classList.add('go');L.hidden=false;setTimeout(()=>{t.scrollIntoView({behavior:'instant'});history.pushState(null,'','#'+id)},300);Promise.all([loaded(miss),wait(900)]).then(()=>{if(n===turn)out()})});
