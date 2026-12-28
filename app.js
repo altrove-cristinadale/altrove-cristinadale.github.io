@@ -2,6 +2,7 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy=o=>JSON.parse(JSON.stringify(o)),ADMIN=document.body.classList.contains('admin'),REPO='altrove-cristinadale/altrove-cristinadale.github.io',LIVE='https://altrove-cristinadale.github.io/';
 let S=null,ed=false,token='',fresh=new Map(),open=null,undo=[],timer=0,saving=false,dirty=false;
+let shotsWait=()=>{};
 const NEW={guides:()=>({id:'g'+Date.now().toString(36),n:'Nuovo posto',d:'Una riga per descriverlo',when:'In preparazione',img:'madeira-06',shots:['madeira-06'],intro:'Racconta perché vale la pena andarci.',steps:[{t:'Prima tappa',d:'Cosa si vede'}]}),consult:()=>({t:'Nuova consulenza',d:'Descrivila in una frase',b:'Contattami'}),def:()=>({t:'Nuova voce',d:'Scrivi qui la descrizione'}),one:()=>({t:'Nuova voce'})};
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S),set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
 const src=v=>fresh.has(v)?fresh.get(v).url:'img/'+String(v).replace(/[^\w-]/g,'')+'.jpg';
@@ -26,26 +27,26 @@ domande:()=>`<section class="band faq" id="domande"><div class="in">${e('h2','t.
 prenota:()=>`<section class="band" id="prenota"><div class="in ct"><h2 id="ct" tabindex="-1">${e('span','t.reT')}</h2>${e('p','t.reP')}<p id="topic"></p>${ed?e('span','t.email','mail'):`<a class="mail" data-mail href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}<div class="acts">${ed?`<span class="btn">${e('span','t.reB')}</span>`:`<a class="btn" data-mail href="mailto:${esc(S.t.email)}">${e('span','t.reB')}</a><button class="btn w" type="button" id="copy">Copia l’indirizzo</button>`}</div></div></section>`};
 const services=()=>[['mini','Mini guida gratuita'],...S.guides.map(g=>['g:'+g.id,'Guida: '+g.n]),...S.guides.map(g=>['f:'+g.id,'Guida fotografica: '+g.n]),['misura',S.t.miT],...S.consult.map((c,i)=>['c:'+i,'Consulenza: '+c.t]),['lez','Videolezione con il telefono']];
 function draw(){
+ for(const k in S.t)S.t[k]=String(S.t[k]).replace(/altrove_CD/g,'Altrove');
  document.body.classList.toggle('ed',ed);
  $('note').innerHTML=e('p','t.note');
- $('logo').innerHTML=e('span','t.logo');
+ $('logo').innerHTML='<img src="logo-menu.svg" alt="Altrove">';
  const order=[...S.order.filter(k=>SEC[k]),...Object.keys(SEC).filter(k=>!S.order.includes(k))];S.order=order;
  $('nav').innerHTML=order.filter(k=>ed||!S.hide.includes(k)).map(k=>`<a href="#${k}">${e('span','t.n_'+k)}</a>`).join('');
- $('hero').innerHTML=`<div>${e('h1','t.heroT')}${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#itinerari">${e('span','t.heroB1')}</a><a class="btn w" href="#prenota">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
+ $('hero').innerHTML=`<div><h1 class="mark"><img src="logo.svg" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#itinerari">${e('span','t.heroB1')}</a><a class="btn w" href="#prenota">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
  $('secs').innerHTML=order.map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
  $('foot').innerHTML=`${e('p','t.ftT','big')}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
  if(ADMIN){$('back').hidden=!ed;$('back').disabled=!undo.length}
- document.title=ADMIN?'Modifica il sito':S.t.logo;fit();
+ document.title=ADMIN?'Modifica il sito':'Altrove, di Cristina D’Alessandro';
  if(open!==null)S.guides[open]?guide():(dlg.close());
 }
 const dlg=$('dlg');
-const fit=()=>{const h=document.querySelector('.hero h1');if(!h)return;h.style.fontSize='';const c=getComputedStyle(h.parentElement),w=h.parentElement.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),r=document.createRange();r.selectNodeContents(h);const n=r.getBoundingClientRect().width;if(n>w)h.style.fontSize=Math.floor(parseFloat(getComputedStyle(h).fontSize)*w/n*.98)+'px'};
-addEventListener('resize',fit);document.fonts?.ready.then(fit);
+
 function guide(){const g=S.guides[open],p='guides.'+open,h=$('dbody').querySelector('.shots')?.scrollLeft||0;
  $('dbody').innerHTML=`<div class="shots" tabindex="0" aria-label="Foto di ${esc(g.n)}">${g.shots.map((s,i)=>`<div class="photo"><img src="${src(s)}" alt="${esc(g.n)}, foto ${i+1}">${ed?`<div class="ctl">${act('img',p+'.shots.'+i,'Cambia')}${act('up',p+'.shots.'+i,'←')}${act('down',p+'.shots.'+i,'→')}${act('del',p+'.shots.'+i,'Elimina','del')}</div>`:''}</div>`).join('')}</div>${ed?`<div class="ctl" style="padding:0 24px">${act('addimg',p+'.shots','+ Aggiungi foto')}</div>`:''}
  <div class="det"><div class="full">${e('h2',p+'.n')}${e('p',p+'.intro')}${e('b',p+'.when')}<div class="acts">${b('t.guB1','g:'+g.id)}</div></div><div>${e('h3','t.inT')}${ul('inside')}</div>
  <div style="grid-column:1/-1">${e('h3','t.asT')}<ul>${g.steps.map((_,i)=>`<li>${e('b',p+'.steps.'+i+'.t')}<br>${e('span',p+'.steps.'+i+'.d')}${ctl(p+'.steps.'+i)}</li>`).join('')}</ul>${add(p+'.steps','Aggiungi tappa')}</div></div>`;
- $('dbody').querySelector('.shots').scrollLeft=h;if(!dlg.open){dlg.showModal();dlg.scrollTop=0}}
+ $('dbody').querySelector('.shots').scrollLeft=h;if(!dlg.open){dlg.showModal();dlg.scrollTop=0;shotsWait()}}
 dlg.addEventListener('close',()=>{open=null;if(ed)draw()});
 const say=t=>{$('state').textContent=t};
 const mark=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift();$('back').disabled=false};
@@ -112,6 +113,35 @@ if(ADMIN){let k='',kept=false;try{k=localStorage.getItem('altrove_key')||'';kept
  const bad=x=>{token='';$('login').hidden=false;$('err').textContent=x.status===401?'Questa chiave non è valida o è scaduta.':x.status===403||x.status===404?'La chiave non può modificare questo sito. Controlla i punti 3, 5 e 6 qui sotto.':'Non riesco a collegarmi. Controlla internet e riprova.'};
  if(k)enter(k,kept).catch(bad);else $('login').hidden=false;
  $('form').onsubmit=async x=>{x.preventDefault();const v=$('key').value.trim();if(!v)return;$('err').textContent='';$('go').disabled=true;try{await enter(v,$('rem').checked);$('key').value=''}catch(z){bad(z)}$('go').disabled=false};
-}else fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw();show();const h=location.hash.slice(1);if(h)document.getElementById(h)?.scrollIntoView()}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show()});
+}else{
+ const L=$('load'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=n=>new Promise(r=>setTimeout(r,n)),loaded=l=>Promise.race([wait(8000),Promise.all(l.map(i=>i.decode().catch(()=>{})))]);let turn=0;
+ const out=async()=>{const n=turn;L.classList.add('out');await wait(620);if(n===turn)L.hidden=true};
+ const born=performance.now();let seen=false;try{seen=!!sessionStorage.getItem('altrove_visto');sessionStorage.setItem('altrove_visto','1')}catch{}
+ // apertura: la macchina diventa la o, il nome compare e va al suo posto
+ async function intro(){const cam=L.querySelector('img'),mark=document.querySelector('.hero .mark img'),logo=new Image();logo.src='logo.svg';logo.alt='';logo.className='nome';
+  await Promise.race([wait(6000),Promise.all([logo.decode().catch(()=>{}),mark.decode().catch(()=>{}),document.querySelector('.hero .photo img')?.decode().catch(()=>{}),wait(Math.max(0,(seen?700:2600)-(performance.now()-born)))])]);
+  const to=mark.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
+  if(!cam.animate||location.hash||scrollY>5||to.bottom>vh+to.height||!to.width)return out();
+  const w=Math.min(vw*.84,640),h=w*1230/4265,x=(vw-w)/2,y=(vh-h)/2;Object.assign(logo.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});L.append(logo);
+  const c=cam.getBoundingClientRect(),k=(w/4265)/(c.width/1600),dx=x+w*0.5812-(c.left+c.width/2),dy=y+h*0.522-(c.top+c.height*.5059),e='cubic-bezier(.5,0,.2,1)',l=(0.5812*100-7.4).toFixed(1),r=(100-0.5812*100-7.6).toFixed(1);
+  cam.style.transformOrigin='50% 50.59%';mark.style.visibility='hidden';
+  try{
+   cam.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${k})`,opacity:1}],{duration:600,easing:e,fill:'forwards'});
+   logo.style.clipPath=`inset(0 ${r}% 0 ${l}%)`;
+   await logo.animate([{opacity:0},{opacity:1}],{duration:180,delay:520,fill:'both'}).finished;cam.style.visibility='hidden';
+   await logo.animate([{clipPath:`inset(0 ${r}% 0 ${l}%)`},{clipPath:'inset(0 0% 0 0%)'}],{duration:650,easing:'ease-out',fill:'forwards'}).finished;
+   await wait(seen?250:550);
+   const now=mark.getBoundingClientRect();
+   L.animate([{backgroundColor:'#fff'},{backgroundColor:'rgba(255,255,255,0)'}],{duration:700,delay:250,fill:'both'});
+   await logo.animate([{transform:'none'},{transform:`translate(${now.left-x}px,${now.top-y}px) scale(${now.width/w})`}],{duration:900,easing:e,fill:'forwards'}).finished;
+  }finally{mark.style.visibility='';L.hidden=true;logo.remove();cam.style.visibility='';for(const a of [...cam.getAnimations(),...L.getAnimations()])a.cancel()}}
+ const ready=()=>calm?out():intro().catch(out);
+ // durante la visita: solo se le foto non sono ancora arrivate
+ addEventListener('click',x=>{const a=x.target.closest?.('header a[href^="#"],.hero .acts a[href^="#"]');if(!a||calm||x.metaKey||x.ctrlKey||x.shiftKey)return;const id=a.getAttribute('href').slice(1),t=document.getElementById(id),miss=t?[...t.querySelectorAll('img')].filter(i=>!i.complete):[];if(!miss.length)return;x.preventDefault();
+  const n=++turn;L.classList.remove('out');L.classList.add('go');L.hidden=false;setTimeout(()=>{t.scrollIntoView({behavior:'instant'});history.pushState(null,'','#'+id)},300);Promise.all([loaded(miss),wait(900)]).then(()=>{if(n===turn)out()})});
+ shotsWait=async()=>{const box=$('dbody').querySelector('.shots'),miss=[...box.querySelectorAll('img')].filter(i=>!i.complete);if(!miss.length||calm)return;const all=loaded(miss);if(await Promise.race([all.then(()=>1),wait(220).then(()=>0)])||!box.isConnected)return;
+  const d=document.createElement('div');d.className='attesa';d.innerHTML='<img src="carica.svg" alt="">';d.style.height=box.offsetHeight+'px';box.before(d);await Promise.all([all,wait(700)]);d.classList.add('via');setTimeout(()=>d.remove(),400)};
+ fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw();show();ready();const h=location.hash.slice(1);if(h)document.getElementById(h)?.scrollIntoView()}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show();out()});
+}
 
 }
