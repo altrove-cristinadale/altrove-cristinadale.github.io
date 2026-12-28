@@ -1,0 +1,279 @@
+{
+ "t": {
+  "note": "",
+  "logo": "altrove_CD",
+  "heroT": "altrove_CD",
+  "heroP": "Sono Cristina, fotografa di ritratto e di viaggio. Ti porto nei posti che ho amato di più, anche se non hai mai preso in mano una macchina fotografica. E se vuoi imparare a usarla, ti insegno.",
+  "heroB1": "Guarda gli itinerari",
+  "heroB2": "Contattami",
+  "n_itinerari": "Itinerari",
+  "n_foto-viaggio": "Foto in viaggio",
+  "n_consulenza": "Consulenze",
+  "n_lezioni": "Videolezioni",
+  "n_chi": "Chi sono",
+  "n_domande": "Domande",
+  "n_prenota": "Contattami",
+  "itT": "Scegli il tuo viaggio",
+  "itP": "Posti che ho vissuto davvero, già messi in ordine per te. Non serve saper fotografare.",
+  "guT": "Le guide",
+  "guP": "In PDF, giorno per giorno. Aprine una per un assaggio.",
+  "inT": "Nella guida",
+  "asT": "Un assaggio del percorso",
+  "guB1": "Contattami",
+  "guB2": "Versione fotografica",
+  "miT": "Itinerario su misura",
+  "miP": "Mi dici dove vuoi andare, quanti giorni hai e cosa ti piace. Creo un percorso solo per te.",
+  "miB": "Contattami",
+  "frT": "Vuoi prima un assaggio?",
+  "frP": "Scrivimi e ti mando gratis la mini guida ai tulipani in Olanda: quando andare, come arrivare e un mio consiglio.",
+  "frB": "Contattami",
+  "foT": "Stesso viaggio, con l’occhio di una fotografa",
+  "foP": "Ogni guida ha anche una versione fotografica, per la macchina o per il telefono. Oltre al percorso trovi:",
+  "foB": "Contattami",
+  "coT": "Un’ora insieme, in videochiamata",
+  "coP": "Mi racconti cosa hai in mente e ne usciamo con un piano, che poi ti mando per iscritto.",
+  "leT": "Serve davvero una macchina fotografica?",
+  "leP": "No. La prima videolezione è sul telefono che hai già in tasca: luce, inquadratura e piccoli esercizi da fare subito. La guardi quando vuoi, tutte le volte che vuoi.",
+  "leB": "Contattami",
+  "leN": "Le prossime",
+  "chT": "Ciao, sono Cristina",
+  "chP": "Sono una fotografa italiana, laureata in Fotografia all’Accademia di Belle Arti. Fotografo persone e luoghi, quasi sempre con la luce che trovo.\n\nHo vissuto in Olanda e a Londra, e da lì ho continuato a viaggiare: Madeira, Lisbona, Parigi, Vienna, Bruxelles, il Giappone.",
+  "faT": "Domande frequenti",
+  "reT": "Contattami",
+  "reP": "Raccontami dove vuoi andare o cosa vorresti imparare. Ti rispondo io.",
+  "ftT": "Vuoi vedere altre foto?",
+  "ftL": "Il mio portfolio",
+  "email": "cristinadalessandro.studio@gmail.com",
+  "ftC": "altrove_CD, di Cristina D’Alessandro",
+  "reB": "Scrivimi un’email",
+  "heroS": "Posti da vivere, e da fotografare"
+ },
+ "img": {
+  "hero": "prof",
+  "foto": "japan-00",
+  "cons": "out-of-time-02",
+  "chi": "netherlands-07"
+ },
+ "pos": {
+  "img.hero": [
+   60,
+   80
+  ],
+  "img.cons": [
+   50,
+   25
+  ],
+  "guides.0.img": [
+   50,
+   70
+  ],
+  "guides.1.img": [
+   50,
+   60
+  ],
+  "guides.2.img": [
+   50,
+   60
+  ]
+ },
+ "order": [
+  "itinerari",
+  "foto-viaggio",
+  "consulenza",
+  "lezioni",
+  "chi",
+  "domande",
+  "prenota"
+ ],
+ "hide": [
+  "mini"
+ ],
+ "guides": [
+  {
+   "id": "olanda",
+   "n": "Olanda",
+   "d": "Tulipani, canali e biciclette",
+   "when": "In arrivo a febbraio",
+   "img": "netherlands-02",
+   "shots": [
+    "netherlands-02",
+    "netherlands-00",
+    "netherlands-07",
+    "netherlands-08"
+   ],
+   "intro": "Ci ho vissuto, e ti porto dove andrei io. La prima guida è dedicata alla fioritura, da metà aprile ai primi di maggio.",
+   "steps": [
+    {
+     "t": "Keukenhof",
+     "d": "Il parco dei tulipani e come arrivarci in bus da Amsterdam"
+    },
+    {
+     "t": "I campi in fiore",
+     "d": "Dove guardarli, sempre dal bordo"
+    },
+    {
+     "t": "Amsterdam",
+     "d": "I canali, con calma"
+    },
+    {
+     "t": "Utrecht",
+     "d": "La città che molti saltano"
+    }
+   ]
+  },
+  {
+   "id": "giappone",
+   "n": "Giappone",
+   "d": "Tokyo, Kyoto e Osaka a maggio",
+   "when": "In arrivo a marzo",
+   "img": "japan-20",
+   "shots": [
+    "japan-20",
+    "japan-00",
+    "japan-10",
+    "japan-21"
+   ],
+   "intro": "Il Giappone dopo i ciliegi: verde, luce e giornate lunghe.",
+   "steps": [
+    {
+     "t": "Tokyo",
+     "d": "Il verde dentro la città"
+    },
+    {
+     "t": "Kyoto",
+     "d": "Torii, templi e strade antiche"
+    },
+    {
+     "t": "Osaka",
+     "d": "Le insegne accese la sera"
+    },
+    {
+     "t": "La Golden Week",
+     "d": "Come muoversi quando c’è più gente"
+    }
+   ]
+  },
+  {
+   "id": "madeira",
+   "n": "Madeira",
+   "d": "Nebbia, scogliere e oceano",
+   "when": "In preparazione",
+   "img": "madeira-11",
+   "shots": [
+    "madeira-02",
+    "madeira-06",
+    "madeira-08",
+    "madeira-11"
+   ],
+   "intro": "Un’isola di foreste, scogliere e oceano, bella anche quando il cielo è coperto.",
+   "steps": [
+    {
+     "t": "La foresta",
+     "d": "Quando scende la nebbia"
+    },
+    {
+     "t": "La costa",
+     "d": "Vista dall’alto"
+    },
+    {
+     "t": "La cascata",
+     "d": "Tra le rocce"
+    },
+    {
+     "t": "Le scogliere",
+     "d": "Al crepuscolo"
+    }
+   ]
+  }
+ ],
+ "inside": [
+  {
+   "t": "Percorso giorno per giorno"
+  },
+  {
+   "t": "Mappa dei posti e come arrivarci"
+  },
+  {
+   "t": "Il momento migliore per ogni tappa"
+  },
+  {
+   "t": "I miei consigli, da chi c’è stata"
+  }
+ ],
+ "custom": [
+  {
+   "t": "Percorso giorno per giorno"
+  },
+  {
+   "t": "Posti scelti sui tuoi gusti, anche fotografici se vuoi"
+  },
+  {
+   "t": "Una modifica compresa"
+  },
+  {
+   "t": "Voli e alloggi li prenoti tu, a tuo nome"
+  }
+ ],
+ "photo": [
+  {
+   "t": "Dove metterti",
+   "d": "I punti da cui scattare, segnati sulla mappa."
+  },
+  {
+   "t": "Quando andarci",
+   "d": "L’ora in cui la luce è più bella, tappa per tappa."
+  },
+  {
+   "t": "Come farla",
+   "d": "Inquadrature e impostazioni, spiegate in modo semplice."
+  }
+ ],
+ "consult": [
+  {
+   "t": "Il tuo viaggio fotografico",
+   "d": "Hai già un’idea? Mettiamo a posto tappe, orari e luce.",
+   "b": "Contattami per un viaggio"
+  },
+  {
+   "t": "Il tuo shooting",
+   "d": "Un ritratto o foto per la tua attività: decidiamo idea, luogo, abiti e luce.",
+   "b": "Contattami per uno shooting"
+  }
+ ],
+ "lessons": [
+  {
+   "t": "Le basi della macchina",
+   "d": "Tempo, diaframma e ISO in parole semplici."
+  },
+  {
+   "t": "Fotografare in viaggio",
+   "d": "Raccontare un luogo in poche foto."
+  },
+  {
+   "t": "Ritratto in luce naturale",
+   "d": "Luce, posa e come mettere una persona a suo agio."
+  }
+ ],
+ "faq": [
+  {
+   "t": "Devo saper fotografare?",
+   "d": "No. Le guide e gli itinerari su misura sono pensati per chiunque voglia viaggiare. La versione fotografica è un di più."
+  },
+  {
+   "t": "Prenoti tu voli e hotel?",
+   "d": "No, li prenoti tu a tuo nome. Io preparo il percorso e ti do le indicazioni per organizzarti."
+  },
+  {
+   "t": "Posso chiedere un posto in cui non sei stata?",
+   "d": "Preferisco lavorare sui posti che conosco. Scrivimi dove vuoi andare e ti dico sinceramente se posso aiutarti."
+  },
+  {
+   "t": "Come ricevo la guida?",
+   "d": "In PDF, via email. La puoi tenere sul telefono e aprire anche senza internet."
+  },
+  {
+   "t": "Come si comincia?",
+   "d": "Scrivimi cosa hai in mente, senza impegno. Ne parliamo insieme e ti dico come posso aiutarti."
+  }
+ ]
+}

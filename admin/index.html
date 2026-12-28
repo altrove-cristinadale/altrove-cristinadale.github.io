@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Modifica il sito</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="wait admin">
+<div id="login" hidden>
+<h1>Modifica il sito</h1>
+<p>Entra con la tua chiave GitHub. Resta solo in questo browser.</p>
+<form id="form"><label for="key">Chiave di accesso</label><input type="password" id="key" autocomplete="current-password" required><label class="rem"><input type="checkbox" id="rem"> Ricordami su questo dispositivo</label><p class="err" id="err" role="alert"></p><button class="btn" id="go" type="submit">Entra</button></form>
+<h2>Come creare la chiave</h2>
+<ol>
+<li>Entra su GitHub con l’account di Cristina e apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">questa pagina</a>.</li>
+<li><b>Token name:</b> scrivi <code>altrove</code></li>
+<li><b>Resource owner:</b> scegli <code>altrove-cristinadale</code></li>
+<li><b>Expiration:</b> scegli la durata. Quando scade ne crei un’altra.</li>
+<li><b>Repository access:</b> scegli <b>Only select repositories</b> e seleziona <code>altrove-cristinadale.github.io</code></li>
+<li><b>Permissions:</b> aggiungi <b>Contents</b> e mettilo su <b>Read and write</b>.</li>
+<li>Premi <b>Generate token</b>, copia la chiave e incollala qui sopra. Non darla a nessuno.</li>
+</ol></div>
+<div class="note" id="note"></div>
+<header><div class="in"><a class="logo" id="logo" href="#inizio"></a><nav id="nav" aria-label="Menu principale"></nav></div></header>
+<main id="inizio"><section class="hero" id="hero"></section><div id="secs"></div></main>
+<footer class="band"><div class="in" id="foot"></div></footer>
+<dialog id="dlg" aria-label="Scheda del posto"><button class="close" type="button" aria-label="Chiudi">×</button><div id="dbody"></div></dialog>
+<div id="bar" hidden><span id="state" role="status"></span><button class="btn w" id="out" type="button">Esci</button><button class="btn w" id="back" type="button">Annulla</button><button class="btn w" id="edit" type="button">Guarda come viene</button><button class="btn" id="pub" type="button" disabled>Pubblica</button></div>
+<script src="app.js"></script>
+</body>
+</html>
