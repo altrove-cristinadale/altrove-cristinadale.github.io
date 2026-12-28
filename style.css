@@ -163,6 +163,8 @@ html{scroll-padding-top:64px}@media(max-width:860px){html{scroll-padding-top:110
 .hero .mark{width:100%;max-width:600px;font-size:inherit}.hero .mark img{width:100%;height:auto;object-fit:contain;position:static}
 @media(max-width:760px){.hero .mark img{aspect-ratio:auto;order:0}}
 
+html{background:#fff}
+header::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:160px;background:#fff;pointer-events:none}
 #menu{display:none}
 @media(max-width:860px){
 body:not(.ed) header .in{flex-wrap:nowrap;padding-top:0;min-height:62px}
