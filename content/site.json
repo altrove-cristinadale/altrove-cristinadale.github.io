@@ -1,9 +1,9 @@
 {
  "t": {
   "note": "",
-  "logo": "altrove_CD",
-  "heroT": "altrove_CD",
-  "heroP": "Sono Cristina, fotografa di ritratto e di viaggio. Ti porto nei posti che ho amato di più, anche se non hai mai preso in mano una macchina fotografica. E se vuoi imparare a usarla, ti insegno.",
+  "logo": "Altrove",
+  "heroT": "Altrove",
+  "heroP": "Sono Cristina, fotografa di ritratto e di viaggio. \nTi porto nei posti che ho amato di più, anche se non hai mai preso in mano una macchina fotografica. \nE se vuoi imparare a usarla, ti insegno!",
   "heroB1": "Guarda gli itinerari",
   "heroB2": "Contattami",
   "n_itinerari": "Itinerari",
@@ -14,7 +14,7 @@
   "n_domande": "Domande",
   "n_prenota": "Contattami",
   "itT": "Scegli il tuo viaggio",
-  "itP": "Posti che ho vissuto davvero, già messi in ordine per te. Non serve saper fotografare.",
+  "itP": "Posti che ho vissuto davvero, messi a tua disposizione!",
   "guT": "Le guide",
   "guP": "In PDF, giorno per giorno. Aprine una per un assaggio.",
   "inT": "Nella guida",
@@ -44,7 +44,7 @@
   "ftT": "Vuoi vedere altre foto?",
   "ftL": "Il mio portfolio",
   "email": "cristinadalessandro.studio@gmail.com",
-  "ftC": "altrove_CD, di Cristina D’Alessandro",
+  "ftC": "Altrove, di Cristina D’Alessandro",
   "reB": "Scrivimi un’email",
   "heroS": "Posti da vivere, e da fotografare"
  },
