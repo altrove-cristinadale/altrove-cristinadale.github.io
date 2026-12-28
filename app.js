@@ -30,7 +30,7 @@ function draw(){
  for(const k in S.t)S.t[k]=String(S.t[k]).replace(/altrove_CD/g,'Altrove');
  document.body.classList.toggle('ed',ed);
  $('note').innerHTML=e('p','t.note');
- $('logo').innerHTML='<img src="logo-menu.svg" alt="Altrove">';
+ $('logo').innerHTML='<img class="ico" src="icona.svg" alt=""><img class="scr" src="logo-menu.svg" alt="Altrove">';
  const order=[...S.order.filter(k=>SEC[k]),...Object.keys(SEC).filter(k=>!S.order.includes(k))];S.order=order;
  $('nav').innerHTML=order.filter(k=>ed||!S.hide.includes(k)).map(k=>`<a href="#${k}">${e('span','t.n_'+k)}</a>`).join('');
  $('hero').innerHTML=`<div><h1 class="mark"><img src="logo.svg" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#itinerari">${e('span','t.heroB1')}</a><a class="btn w" href="#prenota">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
@@ -115,33 +115,17 @@ if(ADMIN){let k='',kept=false;try{k=localStorage.getItem('altrove_key')||'';kept
  $('form').onsubmit=async x=>{x.preventDefault();const v=$('key').value.trim();if(!v)return;$('err').textContent='';$('go').disabled=true;try{await enter(v,$('rem').checked);$('key').value=''}catch(z){bad(z)}$('go').disabled=false};
 }else{
  const L=$('load'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=n=>new Promise(r=>setTimeout(r,n)),loaded=l=>Promise.race([wait(8000),Promise.all(l.map(i=>i.decode().catch(()=>{})))]);let turn=0;
- const out=async()=>{const n=turn;L.classList.add('out');await wait(620);if(n===turn)L.hidden=true};
+ const out=async()=>{const n=turn;L.classList.add('out');await wait(950);if(n===turn)L.hidden=true};
  const born=performance.now();let seen=false;try{seen=!!sessionStorage.getItem('altrove_visto');sessionStorage.setItem('altrove_visto','1')}catch{}
- // apertura: la macchina diventa la o, il nome compare e va al suo posto
- async function intro(){const cam=L.querySelector('img'),mark=document.querySelector('.hero .mark img'),logo=new Image();logo.src='logo.svg';logo.alt='';logo.className='nome';
-  await Promise.race([wait(6000),Promise.all([logo.decode().catch(()=>{}),mark.decode().catch(()=>{}),document.querySelector('.hero .photo img')?.decode().catch(()=>{}),wait(Math.max(0,(seen?700:2600)-(performance.now()-born)))])]);
-  const to=mark.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight;
-  if(!cam.animate||location.hash||scrollY>5||to.bottom>vh+to.height||!to.width)return out();
-  const w=Math.min(vw*.84,640),h=w*1230/4265,x=(vw-w)/2,y=(vh-h)/2;Object.assign(logo.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});L.append(logo);
-  const c=cam.getBoundingClientRect(),k=(w/4265)/(c.width/1600),dx=x+w*0.5812-(c.left+c.width/2),dy=y+h*0.522-(c.top+c.height*.5059),e='cubic-bezier(.5,0,.2,1)',l=(0.5812*100-7.4).toFixed(1),r=(100-0.5812*100-7.6).toFixed(1);
-  cam.style.transformOrigin='50% 50.59%';mark.style.visibility='hidden';
-  try{
-   cam.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${k})`,opacity:1}],{duration:600,easing:e,fill:'forwards'});
-   logo.style.clipPath=`inset(0 ${r}% 0 ${l}%)`;
-   await logo.animate([{opacity:0},{opacity:1}],{duration:180,delay:520,fill:'both'}).finished;cam.style.visibility='hidden';
-   await logo.animate([{clipPath:`inset(0 ${r}% 0 ${l}%)`},{clipPath:'inset(0 0% 0 0%)'}],{duration:650,easing:'ease-out',fill:'forwards'}).finished;
-   await wait(seen?250:550);
-   const now=mark.getBoundingClientRect();
-   L.animate([{backgroundColor:'#fff'},{backgroundColor:'rgba(255,255,255,0)'}],{duration:700,delay:250,fill:'both'});
-   await logo.animate([{transform:'none'},{transform:`translate(${now.left-x}px,${now.top-y}px) scale(${now.width/w})`}],{duration:900,easing:e,fill:'forwards'}).finished;
-  }finally{mark.style.visibility='';L.hidden=true;logo.remove();cam.style.visibility='';for(const a of [...cam.getAnimations(),...L.getAnimations()])a.cancel()}}
- const ready=()=>calm?out():intro().catch(out);
+ const ready=async()=>{await Promise.race([wait(6000),Promise.all([...[...document.querySelectorAll('.hero img')].map(i=>i.decode().catch(()=>{})),wait(calm?0:Math.max(0,(seen?900:2600)-(performance.now()-born)))])]);out()};
+ // una sola scritta alla volta: in alto compare quando quella grande non si vede piu'
+ const eye=()=>{const m=document.querySelector('.hero .mark');if(m)new IntersectionObserver(e=>document.body.classList.toggle('su',e[0].isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe(m)};
  // durante la visita: solo se le foto non sono ancora arrivate
  addEventListener('click',x=>{const a=x.target.closest?.('header a[href^="#"],.hero .acts a[href^="#"]');if(!a||calm||x.metaKey||x.ctrlKey||x.shiftKey)return;const id=a.getAttribute('href').slice(1),t=document.getElementById(id),miss=t?[...t.querySelectorAll('img')].filter(i=>!i.complete):[];if(!miss.length)return;x.preventDefault();
   const n=++turn;L.classList.remove('out');L.classList.add('go');L.hidden=false;setTimeout(()=>{t.scrollIntoView({behavior:'instant'});history.pushState(null,'','#'+id)},300);Promise.all([loaded(miss),wait(900)]).then(()=>{if(n===turn)out()})});
  shotsWait=async()=>{const box=$('dbody').querySelector('.shots'),miss=[...box.querySelectorAll('img')].filter(i=>!i.complete);if(!miss.length||calm)return;const all=loaded(miss);if(await Promise.race([all.then(()=>1),wait(220).then(()=>0)])||!box.isConnected)return;
   const d=document.createElement('div');d.className='attesa';d.innerHTML='<img src="carica.svg" alt="">';d.style.height=box.offsetHeight+'px';box.before(d);await Promise.all([all,wait(700)]);d.classList.add('via');setTimeout(()=>d.remove(),400)};
- fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;draw();show();ready();const h=location.hash.slice(1);if(h)document.getElementById(h)?.scrollIntoView()}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show();out()});
+ fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;document.body.classList.add('su');draw();eye();show();ready();const h=location.hash.slice(1);if(h)document.getElementById(h)?.scrollIntoView()}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show();out()});
 }
 
 }
