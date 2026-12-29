@@ -2,7 +2,9 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copy=o=>JSON.parse(JSON.stringify(o)),ADMIN=document.body.classList.contains('admin'),REPO='altrove-cristinadale/altrove-cristinadale.github.io',LIVE='https://altrove-cristinadale.github.io/';
 let S=null,ed=false,token='',fresh=new Map(),open=null,undo=[],timer=0,saving=false,dirty=false;
-let shotsWait=()=>{};
+let shotsWait=()=>{},page='inizio',topic='';
+const HOME=['shooting','itinerari','consulenza','lezioni'],read=()=>{let h=location.hash.slice(1);if(h==='domande')h='prenota';return h!=='inizio'&&SEC[h]&&!S.hide.includes(h)?h:'inizio'};
+const vai=h=>{if(ADMIN){page=h;draw();scrollTo({top:0,behavior:'instant'})}else if(page===h){draw();scrollTo({top:0,behavior:'instant'})}else location.hash=h};
 const NEW={guides:()=>({id:'g'+Date.now().toString(36),n:'Nuovo posto',d:'Una riga per descriverlo',when:'In preparazione',img:'madeira-06',shots:['madeira-06'],intro:'Racconta perché vale la pena andarci.',steps:[{t:'Prima tappa',d:'Cosa si vede'}]}),consult:()=>({t:'Nuova consulenza',d:'Descrivila in una frase',b:'Contattami'}),def:()=>({t:'Nuova voce',d:'Scrivi qui la descrizione'}),one:()=>({t:'Nuova voce'})};
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S),set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
 const src=v=>fresh.has(v)?fresh.get(v).url:'img/'+String(v).replace(/[^\w-]/g,'')+'.jpg';
@@ -33,11 +35,15 @@ function draw(){
  $('logo').innerHTML='<img class="ico" src="icona.svg?v=d49ff1" alt=""><img class="scr" src="logo-menu.svg?v=8f2e7c" alt="Altrove">';
  const order=[...S.order.filter(k=>SEC[k]),...Object.keys(SEC).filter(k=>!S.order.includes(k))];S.order=order;
  $('nav').innerHTML=order.filter(k=>ed||!S.hide.includes(k)&&k!=='domande').map(k=>`<a href="#${k}">${e('span','t.n_'+k)}</a>`).join('');
- $('hero').innerHTML=`<div><h1 class="mark"><img src="logo.svg?v=4dc6e8" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}${e('p','t.heroP')}<div class="acts">${ed?`<span class="btn">${e('span','t.heroB1')}</span><span class="btn w">${e('span','t.heroB2')}</span>`:`<a class="btn" href="#shooting">${e('span','t.heroB1')}</a><a class="btn w" href="#itinerari">${e('span','t.heroB2')}</a>`}</div></div>${photo('img.hero','Cristina con la macchina fotografica')}`;
- $('secs').innerHTML=order.map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
+ const casa=ed||page==='inizio',tiles=order.filter(k=>HOME.includes(k)&&(ed||!S.hide.includes(k)));
+ $('hero').hidden=!casa;$('hero').className='casa';
+ $('hero').innerHTML=casa?`<h1 class="mark"><img src="logo.svg?v=4dc6e8" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}<div class="porte">${tiles.map(k=>`<${ed?'div':`a href="#${k}"`} class="porta">${photo('img.h_'+k,'')}<div>${e('b','t.n_'+k)}${e('span','t.h_'+k)}</div></${ed?'div':'a'}>`).join('')}</div>`:'';
+ for(const a of $('nav').querySelectorAll('a'))a.toggleAttribute('aria-current',!ed&&a.getAttribute('href')==='#'+page);
+ $('secs').innerHTML=(ed?order:page==='prenota'?['prenota','domande']:page==='inizio'?[]:[page]).map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
  $('foot').innerHTML=`${e('p','t.ftT','big')}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
  if(ADMIN){$('back').hidden=!ed;$('back').disabled=!undo.length}
  document.title=ADMIN?'Modifica il sito':'Altrove, di Cristina D’Alessandro';
+ if(!ed)argomento();
  if(open!==null)S.guides[open]?guide():(dlg.close());
 }
 const dlg=$('dlg');
@@ -87,12 +93,13 @@ async function doAct(a,p){
   if(a==='del'){if(l.length<2&&/shots$|^gal$/.test(k.join('.')))return say('Serve almeno una foto');mark();l.splice(i,1)}else{if(j<0||j>=l.length)return;mark();[l[i],l[j]]=[l[j],l[i]]}
   if(k[0]==='guides'&&k.length===1){const q={};for(const[x,v]of Object.entries(S.pos)){const m=x.match(/^guides\.(\d+)\.img$/);if(!m){q[x]=v;continue}let n=+m[1];if(a==='del'){if(n===i)continue;if(n>i)n--}else if(n===i)n=j;else if(n===j)n=i;q[`guides.${n}.img`]=v}S.pos=q}}
  later();draw();}
-const go=v=>{open=null;if(dlg.open)dlg.close();const n=(services().find(o=>o[0]===v)||[])[1]||'';if(!$('prenota'))return;$('topic').textContent=n&&'Mi scrivi per: '+n;for(const a of document.querySelectorAll('[data-mail]'))a.href='mailto:'+S.t.email+(n?'?subject='+encodeURIComponent(n):'');$('prenota').scrollIntoView();$('ct').focus({preventScroll:true})};
-document.addEventListener('click',x=>{const t=x.target;
+const argomento=()=>{if(!$('topic'))return;$('topic').textContent=topic&&'Mi scrivi per: '+topic;for(const a of document.querySelectorAll('[data-mail]'))a.href='mailto:'+S.t.email+(topic?'?subject='+encodeURIComponent(topic):'')};
+const go=v=>{open=null;if(dlg.open)dlg.close();topic=(services().find(o=>o[0]===v)||[])[1]||'';vai('prenota')};
+document.addEventListener('click',x=>{const t=x.target;if(!ed&&t.closest('a[href="#prenota"]'))topic='';
  const a=t.closest('[data-act]');if(a){x.preventDefault();return doAct(a.dataset.act,a.dataset.path)}
  if(t.closest('.close')||t===dlg)return dlg.close();
  if(ed){if(t.closest('main a,header a,footer a'))x.preventDefault();return}
- const h=t.closest('a[href^="#"]');if(ADMIN&&h){x.preventDefault();document.getElementById(h.getAttribute('href').slice(1))?.scrollIntoView();return}
+ const h=t.closest('a[href^="#"]');if(h&&(ADMIN||h.getAttribute('href')==='#'+page)){x.preventDefault();const k=h.getAttribute('href').slice(1);vai(SEC[k]?k:'inizio');return}
  if(t.id==='copy')return copyMail(t);
  const p=t.closest('[data-pick]');if(p)return go(p.dataset.pick);
  const c=t.closest('.trip');if(c){open=+c.dataset.i;guide()}});
@@ -117,17 +124,18 @@ if(ADMIN){let k='',kept=false;try{k=localStorage.getItem('altrove_key')||'';kept
  const L=$('load'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=n=>new Promise(r=>setTimeout(r,n)),loaded=l=>Promise.race([wait(8000),Promise.all(l.map(i=>i.decode().catch(()=>{})))]);let turn=0;
  const out=async()=>{const n=turn;L.classList.add('out');await wait(950);if(n===turn)L.hidden=true};
  const born=performance.now();let seen=false;try{seen=!!sessionStorage.getItem('altrove_visto');sessionStorage.setItem('altrove_visto','1')}catch{}
- const ready=async()=>{await Promise.race([wait(6000),Promise.all([...[...document.querySelectorAll('.hero img')].map(i=>i.decode().catch(()=>{})),wait(calm?0:Math.max(0,(seen?900:2600)-(performance.now()-born)))])]);out()};
+ const ready=async()=>{await Promise.race([wait(6000),Promise.all([...[...document.querySelectorAll('main img')].map(i=>i.decode().catch(()=>{})),wait(calm?0:Math.max(0,(seen?900:2600)-(performance.now()-born)))])]);out()};
  // una sola scritta alla volta: in alto compare quando quella grande non si vede piu'
- const eye=()=>{const m=document.querySelector('.hero .mark');if(m)new IntersectionObserver(e=>document.body.classList.toggle('su',e[0].isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe(m)};
+ let oc=null;const eye=()=>{oc?.disconnect();const m=document.querySelector('.casa .mark');document.body.classList.toggle('su',!!m);if(m){oc=new IntersectionObserver(e=>document.body.classList.toggle('su',e[0].isIntersecting),{rootMargin:'-60px 0px 0px 0px'});oc.observe(m)}};
+ // ogni sezione e' una pagina; l'animazione compare solo se le foto non sono pronte
+ addEventListener('hashchange',async()=>{const p=read(),n=++turn;page=p;if(p!=='prenota')topic='';if(dlg.open)dlg.close();draw();eye();scrollTo({top:0,behavior:'instant'});L.hidden=true;
+  const miss=[...document.querySelectorAll('main img')].filter(i=>!i.complete);if(!miss.length||calm)return;const all=loaded(miss);if(await Promise.race([all.then(()=>1),wait(250).then(()=>0)])||n!==turn)return;
+  L.classList.remove('out');L.classList.add('go');L.hidden=false;await Promise.all([all,wait(900)]);if(n===turn)out()});
  const M=$('menu'),apri=v=>{document.body.classList.toggle('menu',v);M.setAttribute('aria-expanded',v);M.setAttribute('aria-label',v?'Chiudi il menu':'Apri il menu')};M.onclick=()=>apri(!document.body.classList.contains('menu'));
  addEventListener('click',x=>{if(!x.target.closest?.('#menu')&&(x.target.closest?.('nav a')||!x.target.closest?.('header nav')))apri(false)});addEventListener('keydown',x=>{if(x.key==='Escape'&&document.body.classList.contains('menu')){apri(false);M.focus()}});
- // durante la visita: solo se le foto non sono ancora arrivate
- addEventListener('click',x=>{const a=x.target.closest?.('header a[href^="#"],.hero .acts a[href^="#"]');if(!a||calm||x.metaKey||x.ctrlKey||x.shiftKey)return;const id=a.getAttribute('href').slice(1),t=document.getElementById(id),miss=t?[...t.querySelectorAll('img')].filter(i=>!i.complete):[];if(!miss.length)return;x.preventDefault();
-  const n=++turn;L.classList.remove('out');L.classList.add('go');L.hidden=false;setTimeout(()=>{t.scrollIntoView({behavior:'instant'});history.pushState(null,'','#'+id)},300);Promise.all([loaded(miss),wait(900)]).then(()=>{if(n===turn)out()})});
  shotsWait=async()=>{const box=$('dbody').querySelector('.shots'),miss=[...box.querySelectorAll('img')].filter(i=>!i.complete);if(!miss.length||calm)return;const all=loaded(miss);if(await Promise.race([all.then(()=>1),wait(220).then(()=>0)])||!box.isConnected)return;
   const d=document.createElement('div');d.className='attesa';d.innerHTML='<img src="carica.svg" alt="">';d.style.height=box.offsetHeight+'px';box.before(d);await Promise.all([all,wait(700)]);d.classList.add('via');setTimeout(()=>d.remove(),400)};
- fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;document.body.classList.add('su');draw();eye();show();ready();const h=location.hash.slice(1);if(h)document.getElementById(h)?.scrollIntoView()}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show();out()});
+ fetch('content/site.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;page=read();draw();eye();show();ready();scrollTo({top:0,behavior:'instant'})}).catch(()=>{$('hero').innerHTML='<div><p>Il sito non si è caricato. Ricarica la pagina, oppure scrivimi a cristinadalessandro.studio@gmail.com</p></div>';show();out()});
 }
 
 }

@@ -37,7 +37,7 @@
   "leB": "Scrivimi per imparare",
   "leN": "Le videolezioni in arrivo",
   "chT": "Ciao, sono Cristina",
-  "chP": "Sono una fotografa italiana, laureata in Fotografia all’Accademia di Belle Arti. Fotografo persone e luoghi, quasi sempre con la luce che trovo.\n\nHo vissuto in Olanda e a Londra, e da lì ho continuato a viaggiare: Madeira, Lisbona, Parigi, Vienna, Bruxelles, il Giappone.",
+  "chP": "Sono una fotografa italiana, laureata in Fotografia all’Accademia di Belle Arti. Fotografo persone e luoghi, quasi sempre con la luce che trovo.\n\nHo vissuto in Olanda e a Londra, e da lì ho continuato a viaggiare: Madeira, Lisbona, Parigi, Vienna, Bruxelles, il Giappone.\n\nTi porto nei posti che ho amato di più, anche se non hai mai preso in mano una macchina fotografica. E se vuoi imparare a usarla, ti insegno!",
   "faT": "Domande frequenti",
   "reT": "Contattami",
   "reP": "Uno shooting, un viaggio o la fotografia: raccontami cosa hai in mente. Ti rispondo io.",
@@ -51,14 +51,22 @@
   "shT": "Richiedi il tuo shooting",
   "shP": "Prima di tutto sono una fotografa. Ritratti da soli, in coppia, per la tua attività o durante un viaggio: raccontami cosa hai in mente e lo costruiamo insieme.",
   "shB": "Richiedi il tuo shooting",
-  "shL": "Guarda il mio portfolio"
+  "shL": "Guarda il mio portfolio",
+  "h_shooting": "Richiedi il tuo ritratto",
+  "h_itinerari": "Su misura, fotografici o già pronti",
+  "h_consulenza": "Parliamone in videochiamata",
+  "h_lezioni": "Videolezioni e consigli"
  },
  "img": {
   "hero": "prof",
   "foto": "japan-00",
   "cons": "out-of-time-02",
-  "chi": "netherlands-07",
-  "mis": "netherlands-08"
+  "chi": "prof",
+  "mis": "netherlands-08",
+  "h_shooting": "ritratto-2",
+  "h_itinerari": "japan-20",
+  "h_consulenza": "out-of-time-02",
+  "h_lezioni": "netherlands-00"
  },
  "pos": {
   "img.hero": [
@@ -88,6 +96,26 @@
   "img.mis": [
    50,
    55
+  ],
+  "img.h_shooting": [
+   60,
+   25
+  ],
+  "img.h_itinerari": [
+   50,
+   60
+  ],
+  "img.h_consulenza": [
+   50,
+   30
+  ],
+  "img.h_lezioni": [
+   60,
+   65
+  ],
+  "img.chi": [
+   60,
+   80
   ]
  },
  "order": [
