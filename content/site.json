@@ -4,55 +4,61 @@
   "logo": "Altrove",
   "heroT": "Altrove",
   "heroP": "Sono Cristina, fotografa di ritratto e di viaggio. \nTi porto nei posti che ho amato di più, anche se non hai mai preso in mano una macchina fotografica. \nE se vuoi imparare a usarla, ti insegno!",
-  "heroB1": "Guarda gli itinerari",
-  "heroB2": "Contattami",
+  "heroB1": "Richiedi uno shooting",
+  "heroB2": "Guarda gli itinerari",
   "n_itinerari": "Itinerari",
   "n_foto-viaggio": "Foto in viaggio",
   "n_consulenza": "Consulenze",
-  "n_lezioni": "Videolezioni",
+  "n_lezioni": "Impara la fotografia",
   "n_chi": "Chi sono",
   "n_domande": "Domande",
   "n_prenota": "Contattami",
-  "itT": "Scegli il tuo viaggio",
+  "itT": "Itinerari",
   "itP": "Posti che ho vissuto davvero, messi a tua disposizione!",
-  "guT": "Le guide",
-  "guP": "In PDF, giorno per giorno. Aprine una per un assaggio.",
-  "inT": "Nella guida",
-  "asT": "Un assaggio del percorso",
-  "guB1": "Contattami",
+  "guT": "Le guide pronte",
+  "guP": "I posti che ho visitato, già organizzati. Un assaggio è gratuito, la guida completa è a pagamento.",
+  "inT": "Nella guida completa",
+  "asT": "Il tuo assaggio gratuito",
+  "guB1": "Chiedi la guida completa",
   "guB2": "Versione fotografica",
   "miT": "Itinerario su misura",
-  "miP": "Mi dici dove vuoi andare, quanti giorni hai e cosa ti piace. Creo un percorso solo per te.",
-  "miB": "Contattami",
+  "miP": "Scegli il posto, io ti preparo l’itinerario.",
+  "miB": "Chiedi il tuo itinerario",
   "frT": "Vuoi prima un assaggio?",
   "frP": "Scrivimi e ti mando gratis la mini guida ai tulipani in Olanda: quando andare, come arrivare e un mio consiglio.",
   "frB": "Contattami",
-  "foT": "Stesso viaggio, con l’occhio di una fotografa",
-  "foP": "Ogni guida ha anche una versione fotografica, per la macchina o per il telefono. Oltre al percorso trovi:",
-  "foB": "Contattami",
-  "coT": "Un’ora insieme, in videochiamata",
-  "coP": "Mi racconti cosa hai in mente e ne usciamo con un piano, che poi ti mando per iscritto.",
-  "leT": "Serve davvero una macchina fotografica?",
-  "leP": "No. La prima videolezione è sul telefono che hai già in tasca: luce, inquadratura e piccoli esercizi da fare subito. La guardi quando vuoi, tutte le volte che vuoi.",
-  "leB": "Contattami",
-  "leN": "Le prossime",
+  "foT": "Itinerario fotografico",
+  "foP": "Un percorso pensato solo per le foto, con la macchina o con il telefono.",
+  "foB": "Chiedi l’itinerario fotografico",
+  "coT": "Parliamone in videochiamata",
+  "coP": "Mi racconti cosa hai in mente e ne usciamo con un piano chiaro.",
+  "leT": "Impara la fotografia",
+  "leP": "Con la macchina fotografica o con il telefono che hai già in tasca. Sto preparando le videolezioni: intanto scrivimi, per imparare o anche solo per farmi una domanda.",
+  "leB": "Scrivimi per imparare",
+  "leN": "Le videolezioni in arrivo",
   "chT": "Ciao, sono Cristina",
   "chP": "Sono una fotografa italiana, laureata in Fotografia all’Accademia di Belle Arti. Fotografo persone e luoghi, quasi sempre con la luce che trovo.\n\nHo vissuto in Olanda e a Londra, e da lì ho continuato a viaggiare: Madeira, Lisbona, Parigi, Vienna, Bruxelles, il Giappone.",
   "faT": "Domande frequenti",
   "reT": "Contattami",
-  "reP": "Raccontami dove vuoi andare o cosa vorresti imparare. Ti rispondo io.",
+  "reP": "Uno shooting, un viaggio o la fotografia: raccontami cosa hai in mente. Ti rispondo io.",
   "ftT": "Vuoi vedere altre foto?",
   "ftL": "Il mio portfolio",
   "email": "cristinadalessandro.studio@gmail.com",
   "ftC": "Altrove, di Cristina D’Alessandro",
   "reB": "Scrivimi un’email",
-  "heroS": "Posti da vivere, e da fotografare"
+  "heroS": "Posti da vivere, e da fotografare",
+  "n_shooting": "Shooting",
+  "shT": "Richiedi il tuo shooting",
+  "shP": "Prima di tutto sono una fotografa. Ritratti da soli, in coppia, per la tua attività o durante un viaggio: raccontami cosa hai in mente e lo costruiamo insieme.",
+  "shB": "Richiedi il tuo shooting",
+  "shL": "Guarda il mio portfolio"
  },
  "img": {
   "hero": "prof",
   "foto": "japan-00",
   "cons": "out-of-time-02",
-  "chi": "netherlands-07"
+  "chi": "netherlands-07",
+  "mis": "netherlands-08"
  },
  "pos": {
   "img.hero": [
@@ -74,11 +80,19 @@
   "guides.2.img": [
    50,
    60
+  ],
+  "img.foto": [
+   50,
+   60
+  ],
+  "img.mis": [
+   50,
+   55
   ]
  },
  "order": [
+  "shooting",
   "itinerari",
-  "foto-viaggio",
   "consulenza",
   "lezioni",
   "chi",
@@ -230,17 +244,21 @@
  ],
  "consult": [
   {
-   "t": "Il tuo viaggio fotografico",
-   "d": "Hai già un’idea? Mettiamo a posto tappe, orari e luce.",
-   "b": "Contattami per un viaggio"
+   "t": "Per il tuo progetto fotografico",
+   "d": "Vuoi uno shooting o hai un’idea da realizzare? Decidiamo insieme luogo, luce, abiti e stile.",
+   "b": "Parliamo del tuo progetto"
   },
   {
-   "t": "Il tuo shooting",
-   "d": "Un ritratto o foto per la tua attività: decidiamo idea, luogo, abiti e luce.",
-   "b": "Contattami per uno shooting"
+   "t": "Per la tua partenza",
+   "d": "Costruiamo il viaggio da zero: tappe, giorni, quali voli e quali alloggi scegliere. Le prenotazioni le fai tu, a tuo nome, con le mie indicazioni.",
+   "b": "Parliamo del tuo viaggio"
   }
  ],
  "lessons": [
+  {
+   "t": "Fotografare con il telefono",
+   "d": "Luce, inquadratura e piccoli esercizi da fare subito."
+  },
   {
    "t": "Le basi della macchina",
    "d": "Tempo, diaframma e ISO in parole semplici."
@@ -275,5 +293,11 @@
    "t": "Come si comincia?",
    "d": "Scrivimi cosa hai in mente, senza impegno. Ne parliamo insieme e ti dico come posso aiutarti."
   }
+ ],
+ "gal": [
+  "ritratto-1",
+  "ritratto-2",
+  "ritratto-3",
+  "ritratto-4"
  ]
 }
