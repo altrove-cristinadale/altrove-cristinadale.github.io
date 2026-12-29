@@ -28,6 +28,21 @@ chi:()=>`<section class="band" id="chi"><div class="in me"><div>${e('h2','t.chT'
 domande:()=>`<section class="band faq" id="domande"><div class="in">${e('h2','t.faT')}<div>${S.faq.map((_,i)=>{const p='faq.'+i;return ed?`<div class="fq">${e('b',p+'.t')}${e('p',p+'.d')}${ctl(p)}</div>`:`<details${i?'':' open'}><summary>${e('span',p+'.t')}</summary>${e('p',p+'.d')}</details>`}).join('')}${add('faq','Aggiungi domanda')}</div></div></section>`,
 prenota:()=>`<section class="band" id="prenota"><div class="in ct"><h2 id="ct" tabindex="-1">${e('span','t.reT')}</h2>${e('p','t.reP')}<p id="topic"></p>${ed?e('span','t.email','mail'):`<a class="mail" data-mail href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}<div class="acts">${ed?`<span class="btn">${e('span','t.reB')}</span>`:`<a class="btn" data-mail href="mailto:${esc(S.t.email)}">${e('span','t.reB')}</a><button class="btn w" type="button" id="copy">Copia l’indirizzo</button>`}</div></div></section>`};
 const services=()=>[['mini','Mini guida gratuita'],...S.guides.map(g=>['g:'+g.id,'Guida: '+g.n]),['shoot','Shooting'],['misura',S.t.miT],['fotoit',S.t.foT],...S.consult.map((c,i)=>['c:'+i,'Consulenza: '+c.t]),['lez',S.t.leT]];
+// Prima pagina: nomi dei posti che scorrono, e "Come funziona" con l'aeroplanino
+const striscia=()=>{if(ed)return`<section class="posti"><p>I posti nella striscia, separati da una virgola:</p>${e('p','t.posti')}</section>`;
+ const n=S.t.posti.split(',').map(x=>x.trim()).filter(Boolean),r=n.map(x=>`<span>${esc(x)}</span>`).join('');
+ return n.length?`<a class="posti" href="#itinerari" aria-label="Guarda gli itinerari: ${esc(n.join(', '))}"><div aria-hidden="true"><div>${r}</div><div>${r}</div></div></a>`:''};
+const come=()=>`<section class="come"><div class="in">${e('h2','t.cfT')}<div class="via"><svg aria-hidden="true"><defs><mask id="fatto" maskUnits="userSpaceOnUse" x="-50" y="-50" width="4000" height="4000"><path fill="none" stroke="#fff" stroke-width="30"/></mask></defs><path class="pt"/><path class="pt ora" mask="url(#fatto)"/><image href="aereo.svg" width="58" height="52"/></svg><ol>${[1,2,3].map(i=>`<li>${e('h3','t.cf'+i)}${e('p','t.cf'+i+'d')}</li>`).join('')}</ol></div></div></section>`;
+const vola=()=>{const v=document.querySelector('.via');if(!v)return;
+ const w=v.clientWidth,h=v.clientHeight,tel=innerWidth<=760,s=v.querySelector('svg'),P=s.querySelectorAll('path');
+ const d=tel?`M26 34C58 ${h*.16} -4 ${h*.28} 26 ${h*.42}S-2 ${h*.72} 26 ${h-46}`:`M6 78C${w*.12} 8 ${w*.2} 18 ${w*.34} 66S${w*.54} 116 ${w*.67} 62S${w*.86} 12 ${w-46} 50`;
+ P.forEach(p=>p.getAttribute('d')===d||p.setAttribute('d',d));
+ const L=P[0].getTotalLength(),t=v.getBoundingClientRect().top,H=innerHeight,fine=scrollY+H>=document.documentElement.scrollHeight-4;
+ const q=ed||fine||matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,Math.max(.04,tel?(H*.7-t)/h:(H*.85-t)/(H*.5)));
+ P[0].style.strokeDasharray=`${L*q} ${L*2}`;
+ const a=P[0].getPointAtLength(Math.max(0,L*q-6)),z=P[0].getPointAtLength(L*q),g=Math.atan2(z.y-a.y,z.x-a.x)*180/Math.PI;
+ s.querySelector('image').setAttribute('transform',`translate(${z.x} ${z.y}) rotate(${g+45}) translate(-20 -34)`)};
+let volo=0;for(const x of['scroll','resize'])addEventListener(x,()=>{volo||=requestAnimationFrame(()=>{volo=0;vola()})},{passive:true});
 function draw(){
  for(const k in S.t)S.t[k]=String(S.t[k]).replace(/altrove_CD/g,'Altrove');
  document.body.classList.toggle('ed',ed);
@@ -39,8 +54,9 @@ function draw(){
  $('hero').hidden=!casa;$('hero').className='casa';
  $('hero').innerHTML=casa?`<h1 class="mark"><img src="logo.svg?v=4dc6e8" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}<div class="porte">${tiles.map(k=>`<${ed?'div':`a href="#${k}"`} class="porta">${photo('img.h_'+k,'')}<div>${e('b','t.n_'+k)}${e('span','t.h_'+k)}</div></${ed?'div':'a'}>`).join('')}</div>`:'';
  for(const a of $('nav').querySelectorAll('a'))a.toggleAttribute('aria-current',!ed&&a.getAttribute('href')==='#'+page);
- $('secs').innerHTML=(casa?`<section class="ciao">${e('h2','t.ciT')}${e('p','t.ciP')}${ed?e('span','t.ciL'):`<a href="#chi">${esc(S.t.ciL)}</a>`}</section>`:'')+(ed?order:page==='prenota'?['prenota','domande']:page==='inizio'?[]:[page]).map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
- $('foot').innerHTML=`${e('p','t.ftT','big')}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
+ $('secs').innerHTML=(casa?`<section class="ciao">${e('h2','t.ciT')}${e('p','t.ciP')}${ed?e('span','t.ciL'):`<a href="#chi">${esc(S.t.ciL)}</a>`}</section>${striscia()}${come()}`:'')+(ed?order:page==='prenota'?['prenota','domande']:page==='inizio'?[]:[page]).map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
+ $('foot').innerHTML=`${!ed&&page==='prenota'?'':`<section>${e('p','t.ftT','big')}${ed?`<span class="btn">${e('span','t.ftB')}</span>`:`<a class="btn" href="#prenota">${esc(S.t.ftB)}</a>`}</section>`}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
+ vola();
  if(ADMIN){$('back').hidden=!ed;$('back').disabled=!undo.length}
  document.title=ADMIN?'Modifica il sito':'Altrove, di Cristina D’Alessandro';
  if(!ed)argomento();
