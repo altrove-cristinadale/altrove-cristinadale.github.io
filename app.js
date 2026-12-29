@@ -28,10 +28,35 @@ chi:()=>`<section class="band" id="chi"><div class="in me"><div>${e('h2','t.chT'
 domande:()=>`<section class="band faq" id="domande"><div class="in">${e('h2','t.faT')}<div>${S.faq.map((_,i)=>{const p='faq.'+i;return ed?`<div class="fq">${e('b',p+'.t')}${e('p',p+'.d')}${ctl(p)}</div>`:`<details${i?'':' open'}><summary>${e('span',p+'.t')}</summary>${e('p',p+'.d')}</details>`}).join('')}${add('faq','Aggiungi domanda')}</div></div></section>`,
 prenota:()=>`<section class="band" id="prenota"><div class="in ct"><h2 id="ct" tabindex="-1">${e('span','t.reT')}</h2>${e('p','t.reP')}<p id="topic"></p>${ed?e('span','t.email','mail'):`<a class="mail" data-mail href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}<div class="acts">${ed?`<span class="btn">${e('span','t.reB')}</span>`:`<a class="btn" data-mail href="mailto:${esc(S.t.email)}">${e('span','t.reB')}</a><button class="btn w" type="button" id="copy">Copia l’indirizzo</button>`}</div></div></section>`};
 const services=()=>[['mini','Mini guida gratuita'],...S.guides.map(g=>['g:'+g.id,'Guida: '+g.n]),['shoot','Shooting'],['misura',S.t.miT],['fotoit',S.t.foT],...S.consult.map((c,i)=>['c:'+i,'Consulenza: '+c.t]),['lez',S.t.leT]];
+// Aspetto delle sezioni: S.stile[sezione]={bg,ink,su,giu,tit,txt}, scelto da /admin/
+const zona=k=>k==='logo'?$('hero').firstElementChild&&$('hero'):k==='fondo'?document.querySelector('footer'):['ciao','posti','come'].includes(k)?document.querySelector('.'+k):SEC[k]?$(k):null;
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'',rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>rgb(c).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),contr=(x,y)=>{const[p,q]=[lum(x),lum(y)].sort((m,n)=>n-m);return(p+.05)/(q+.05)},scritta=c=>contr(c,'#111111')>=contr(c,'#ffffff')?'#111111':'#ffffff';
+const num=(v,d,m,n)=>Number.isFinite(+v)&&v!==undefined&&v!==null?Math.min(n,Math.max(m,+v)):d;
+const ZONE=['logo','ciao','posti','come','fondo'];
+function aspetto(){for(const k of[...ZONE,...Object.keys(SEC)]){const el=zona(k);if(!el)continue;const s=S.stile?.[k]||{},foto=el.classList.contains('mare');
+ const bg=foto?'':hex(s.bg),ink=foto?'':hex(s.ink)||(bg&&scritta(bg));
+ el.style.backgroundColor=bg;el.style.color=ink;el.classList.toggle('tinta',!!ink);
+ for(const[p,v]of[['--ink',ink],['--su',ink&&scritta(ink)],['--soft',ink],['--line',ink&&ink+'44']])v?el.style.setProperty(p,v):el.style.removeProperty(p);
+ const d=el.classList.contains('split')&&el.firstElementChild,box=d&&getComputedStyle(d).display!=='contents'?d:el;
+ el.style.minHeight=k==='logo'&&(s.su!==undefined||s.giu!==undefined)?'0':'';
+ for(const[p,v]of[['paddingTop',s.su],['paddingBottom',s.giu]]){box.style[p]='';const f=num(v,1,0,4);if(f!==1)box.style[p]=Math.round(parseFloat(getComputedStyle(box)[p])*f)+'px'}
+ const tit=num(s.tit,1,.5,2),txt=num(s.txt,1,.5,2);
+ for(const t of el.querySelectorAll('[data-p],.posti span')){if(t.closest('.btn,.ctl,.sec,.photo'))continue;const f=t.closest('h1,h2,h3,dt,summary,.big,.sub,.porta b,.trip .n,.posti')||k==='posti'?tit:txt;t.style.zoom=f===1?'':f}
+}}
+const COL={bg:[['#ffffff','Bianco'],['#dcecf2','Azzurro chiaro'],['#b9dae7','Azzurro del logo'],['#f8f1e4','Sabbia'],['#f2f0ed','Grigio chiaro'],['#26343c','Blu scuro']],ink:[['#111111','Nero'],['#26343c','Blu scuro'],['#5b5b5b','Grigio'],['#ffffff','Bianco']]};
+const aperti=new Set();
+const inHex=c=>{const m=(c||'').match(/[\d.]+/g);return m&&m[3]!=='0'?'#'+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join(''):'#ffffff'};
+const pannello=k=>{const s=S.stile?.[k]||{},st=(p,v)=>`data-act="st" data-path="${k}|${p}|${v}"`,
+ colore=(p,l)=>`<fieldset><legend>${l}</legend>${COL[p].map(([c,n])=>`<button type="button" class="tono" ${st(p,c)} style="background:${c}" title="${n}" aria-label="${l}: ${n}" aria-pressed="${s[p]===c}"></button>`).join('')}<label class="altro">Altro <input type="color" data-st="${k}|${p}" aria-label="${l}: scegli un altro colore"></label></fieldset>`,
+ passo=(p,l,x,m,n)=>{const v=num(s[p],1,m,n);return `<fieldset><legend>${l}</legend><button type="button" ${st(p,Math.max(m,+(v-x).toFixed(2)))} aria-label="${l}: meno">−</button><output>${Math.round(v*100)}%</output><button type="button" ${st(p,Math.min(n,+(v+x).toFixed(2)))} aria-label="${l}: più">+</button></fieldset>`};
+ return `<details class="asp" data-k="${k}"${aperti.has(k)?' open':''}><summary>Colori, spazi e grandezza</summary><div>${k==='fondo'?'<p>Nella prima pagina qui c’è la foto: i colori valgono per le altre pagine.</p>':''}${colore('bg','Sfondo')}${colore('ink','Colore scritte')}${passo('su','Spazio sopra',.25,0,4)}${passo('giu','Spazio sotto',.25,0,4)}${k==='posti'?'':passo('tit','Grandezza titoli',.1,.5,2)}${k==='posti'?passo('tit','Grandezza scritte',.1,.5,2):passo('txt','Grandezza testi',.1,.5,2)}<button type="button" ${st('via','')}>Torna come prima</button></div></details>`};
+const barra=(k,n)=>ed?`<div class="sec"><b>Sezione: ${n}</b>${pannello(k)}</div>`:'';
+const colori=()=>{for(const i of document.querySelectorAll('[data-st]')){const[k,p]=i.dataset.st.split('|'),el=zona(k);if(el)i.value=hex(S.stile?.[k]?.[p])||inHex(getComputedStyle(el)[p==='bg'?'backgroundColor':'color'])}};
+const stile=(k,p,v)=>{S.stile=S.stile||{};if(p==='via'){delete S.stile[k];return}const s=S.stile[k]=S.stile[k]||{};if(p==='bg'||p==='ink'){if(hex(v))s[p]=v}else if(+v===1)delete s[p];else s[p]=+v;if(!Object.keys(s).length)delete S.stile[k]};
+const leggo=k=>{const el=zona(k),s=S.stile?.[k]||{};if(!el||!hex(s.ink))return;const c=contr(s.ink,hex(s.bg)||inHex(getComputedStyle(el).backgroundColor));if(c<4)say('Attenzione: con questi colori le scritte si leggono poco')};
 // Prima pagina: nomi dei posti che scorrono, e "Come funziona" con l'aeroplanino
-const striscia=()=>{if(ed)return`<section class="posti"><p>I posti nella striscia, separati da una virgola:</p>${e('p','t.posti')}</section>`;
- const n=S.t.posti.split(',').map(x=>x.trim()).filter(Boolean),r=n.map(x=>`<span>${esc(x)}</span>`).join('');
- return n.length?`<a class="posti" href="#itinerari" aria-label="Guarda gli itinerari: ${esc(n.join(', '))}"><div aria-hidden="true"><div>${r}</div><div>${r}</div></div></a>`:''};
+const striscia=()=>{const n=S.t.posti.split(',').map(x=>x.trim()).filter(Boolean),r=n.map(x=>`<span>${esc(x)}</span>`).join(''),d=`<div aria-hidden="true"><div>${r}</div><div>${r}</div></div>`;
+ return ed?`${barra('posti','Nomi dei posti')}<div class="elenco"><p>Scrivi i posti separati da una virgola:</p>${e('p','t.posti')}</div><div class="posti">${d}</div>`:n.length?`<a class="posti" href="#itinerari" aria-label="Guarda gli itinerari: ${esc(n.join(', '))}">${d}</a>`:''};
 const come=()=>`<section class="come"><div class="in">${e('h2','t.cfT')}<div class="via"><svg aria-hidden="true"><defs><mask id="fatto" maskUnits="userSpaceOnUse" x="-50" y="-50" width="4000" height="4000"><path fill="none" stroke="#fff" stroke-width="30"/></mask></defs><path class="pt"/><path class="pt ora" mask="url(#fatto)"/><image href="aereo.svg" width="58" height="52"/></svg><ol>${[1,2,3].map(i=>`<li>${e('h3','t.cf'+i)}${e('p','t.cf'+i+'d')}</li>`).join('')}</ol></div></div></section>`;
 const vola=()=>{const v=document.querySelector('.via');if(!v)return;
  const w=v.clientWidth,h=v.clientHeight,tel=innerWidth<=760,s=v.querySelector('svg'),P=s.querySelectorAll('path');
@@ -43,6 +68,7 @@ const vola=()=>{const v=document.querySelector('.via');if(!v)return;
  const a=P[0].getPointAtLength(Math.max(0,L*q-6)),z=P[0].getPointAtLength(L*q),g=Math.atan2(z.y-a.y,z.x-a.x)*180/Math.PI;
  s.querySelector('image').setAttribute('transform',`translate(${z.x} ${z.y}) rotate(${g+45}) translate(-20 -34)`)};
 let volo=0;for(const x of['scroll','resize'])addEventListener(x,()=>{volo||=requestAnimationFrame(()=>{volo=0;vola()})},{passive:true});
+addEventListener('resize',()=>{if(S&&S.stile)aspetto()});
 function draw(){
  for(const k in S.t)S.t[k]=String(S.t[k]).replace(/altrove_CD/g,'Altrove');
  document.body.classList.toggle('ed',ed);
@@ -52,11 +78,11 @@ function draw(){
  $('nav').innerHTML=order.filter(k=>ed||!S.hide.includes(k)&&k!=='domande').map(k=>`<a href="#${k}">${e('span','t.n_'+k)}</a>`).join('');
  const casa=ed||page==='inizio',tiles=order.filter(k=>HOME.includes(k)&&(ed||!S.hide.includes(k)));
  $('hero').hidden=!casa;$('hero').className='casa';
- $('hero').innerHTML=casa?`<h1 class="mark"><img src="logo.svg?v=4dc6e8" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}<div class="porte">${tiles.map(k=>`<${ed?'div':`a href="#${k}"`} class="porta">${photo('img.h_'+k,'')}<div>${e('b','t.n_'+k)}${e('span','t.h_'+k)}</div></${ed?'div':'a'}>`).join('')}</div>`:'';
+ $('hero').innerHTML=casa?`${barra('logo','Logo e riquadri')}<h1 class="mark"><img src="logo.svg?v=4dc6e8" alt="Altrove" width="4265" height="1230"></h1>${e('p','t.heroS','sub')}<div class="porte">${tiles.map(k=>`<${ed?'div':`a href="#${k}"`} class="porta">${photo('img.h_'+k,'')}<div>${e('b','t.n_'+k)}${e('span','t.h_'+k)}</div></${ed?'div':'a'}>`).join('')}</div>`:'';
  for(const a of $('nav').querySelectorAll('a'))a.toggleAttribute('aria-current',!ed&&a.getAttribute('href')==='#'+page);
- $('secs').innerHTML=(casa?`<section class="ciao">${e('h2','t.ciT')}${e('p','t.ciP')}${ed?e('span','t.ciL'):`<a href="#chi">${esc(S.t.ciL)}</a>`}</section>${striscia()}${come()}`:'')+(ed?order:page==='prenota'?['prenota','domande']:page==='inizio'?[]:[page]).map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div></div>${SEC[k]()}</div>`:SEC[k]()}).join('');
+ $('secs').innerHTML=(casa?`${barra('ciao','Saluto')}<section class="ciao">${e('h2','t.ciT')}${e('p','t.ciP')}${ed?e('span','t.ciL'):`<a href="#chi">${esc(S.t.ciL)}</a>`}</section>${striscia()}${barra('come','Come funziona')}${come()}`:'')+(ed?order:page==='prenota'?['prenota','domande']:page==='inizio'?[]:[page]).map(k=>{const off=S.hide.includes(k);if(off&&!ed)return'';return ed?`<div class="${off?'off':''}"><div class="sec"><b>Sezione: ${esc(S.t['n_'+k])}</b><div class="ctl">${act('sup',k,'↑ Sposta su')}${act('sdown',k,'↓ Sposta giù')}${act('hide',k,off?'Mostra':'Nascondi')}</div>${pannello(k)}</div>${SEC[k]()}</div>`:SEC[k]()}).join('')+barra('fondo','Chiusura in fondo');
  document.querySelector('footer').classList.toggle('mare',casa);$('foot').innerHTML=`${casa?photo('img.fine',''):''}${!ed&&page==='prenota'?'':`<section>${e('p','t.ftT','big')}${ed?`<span class="btn">${e('span','t.ftB')}</span>`:`<a class="btn" href="#prenota">${esc(S.t.ftB)}</a>`}</section>`}<div><a href="https://cristinadalessandro.com/work.html">${e('span','t.ftL')}</a>${ed?e('span','t.email'):`<a href="mailto:${esc(S.t.email)}">${esc(S.t.email)}</a>`}${e('p','t.ftC')}</div>`;
- vola();
+ aspetto();if(ed)colori();vola();
  if(ADMIN){$('back').hidden=!ed;$('back').disabled=!undo.length}
  document.title=ADMIN?'Modifica il sito':'Altrove, di Cristina D’Alessandro';
  if(!ed)argomento();
@@ -94,11 +120,16 @@ document.addEventListener('input',x=>{const t=x.target.closest?.('[data-p]');if(
  for(const o of document.querySelectorAll(`[data-p="${CSS.escape(t.dataset.p)}"]`))if(o!==t)o.textContent=v});
 document.addEventListener('keydown',x=>{const t=x.target.closest?.('[data-p]');if(ed&&t&&x.key==='Enter'&&!/^(P|DD)$/.test(t.tagName)){x.preventDefault();t.blur()}});
 document.addEventListener('paste',x=>{if(ed&&x.target.closest?.('[data-p]')){x.preventDefault();document.execCommand('insertText',false,x.clipboardData.getData('text/plain'))}});
+let tinta='';
+document.addEventListener('input',x=>{const i=x.target;if(!ed||!i.dataset?.st)return;const[k,p]=i.dataset.st.split('|');if(tinta!==i.dataset.st){tinta=i.dataset.st;mark()}stile(k,p,i.value);aspetto();later();leggo(k)});
+document.addEventListener('change',x=>{if(ed&&x.target.dataset?.st)tinta=''});
+document.addEventListener('toggle',x=>{const d=x.target;if(d.classList?.contains('asp')&&d.isConnected)d.open?aperti.add(d.dataset.k):aperti.delete(d.dataset.k)},true);
 const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]);i.oncancel=()=>r(null);i.click()});
 async function upload(){const f=await pickFile();if(!f)return null;say('Preparo la foto…');
  try{const m=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1800/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.84));if(!bl)throw 0;const id='foto-'+Date.now().toString(36);fresh.set(id,{blob:bl,url:URL.createObjectURL(bl)});return id}catch(x){say('Foto non caricata: prova con un file JPG o PNG');return null}}
 async function doAct(a,p){
+ if(a==='st'){const[k,x,v]=p.split('|');mark();stile(k,x,v);later();draw();leggo(k);return}
  if(a==='open'){open=+p.split('.')[1];return guide()}
  if(a==='img'||a==='addimg'){const v=await upload();if(!v)return;mark();if(a==='img'){set(p,v);delete S.pos[p]}else get(p).push(v)}
  else if(a.startsWith('pos-')){mark();const x=[...(S.pos[p]||[50,50])],d={left:[0,-10],right:[0,10],up2:[1,-10],down2:[1,10]}[a.slice(4)];x[d[0]]=Math.max(0,Math.min(100,x[d[0]]+d[1]));S.pos[p]=x}
