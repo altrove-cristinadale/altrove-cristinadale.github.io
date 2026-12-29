@@ -240,3 +240,15 @@ section.posti{padding:22px max(5vw,20px)}
 @media(max-width:760px){.via{padding:0 0 0 76px}.via ol{grid-template-columns:minmax(0,1fr);gap:44px;padding:20px 0}}
 footer section{display:flex;flex-direction:column;align-items:flex-start;gap:24px}footer .big{font-size:clamp(44px,7vw,84px)}footer a.btn{font-size:16px}
 @media(prefers-reduced-motion:reduce){.posti>div{animation:none;width:auto}.posti>div>div{flex-wrap:wrap;justify-content:center}.posti>div>div+div{display:none}}
+
+/* colori della prima pagina, presi dal logo */
+.posti{background:#b9dae7;border:0;padding:28px 0}.posti span::after{background:#fff}
+.come{background:#f8f1e4;padding-bottom:clamp(72px,11vh,130px)}.via .pt{stroke:#d5c7ab}.via .ora{stroke:#26343c}
+footer.band{background:#f8f1e4}
+footer.mare{position:relative;background:#26343c;color:#fff;min-height:min(86svh,720px);display:flex;align-items:flex-end;overflow:hidden}
+footer.mare .in{width:100%}footer.mare .in>*{position:relative;z-index:1}
+footer.mare .in>.photo{position:absolute;inset:0;z-index:0;display:block;aspect-ratio:auto;min-height:0}
+footer.mare .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+footer.mare .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,26,32,.12) 25%,rgba(18,26,32,.78));pointer-events:none}
+footer.mare .photo .ctl{position:relative;z-index:2}
+footer.mare a:not(.btn){color:#fff}footer.mare a.btn{background:#fff;color:#111;border-color:#fff}footer.mare a.btn:hover{background:#b9dae7}

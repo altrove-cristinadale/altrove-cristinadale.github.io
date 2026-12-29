@@ -75,12 +75,17 @@
   "cons": "out-of-time-02",
   "chi": "prof",
   "mis": "netherlands-08",
+  "fine": "madeira-11",
   "h_shooting": "ritratto-2",
   "h_itinerari": "japan-20",
   "h_consulenza": "out-of-time-02",
   "h_lezioni": "netherlands-00"
  },
  "pos": {
+  "img.fine": [
+   50,
+   42
+  ],
   "img.hero": [
    60,
    80
