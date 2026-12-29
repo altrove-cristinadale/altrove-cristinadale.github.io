@@ -344,5 +344,11 @@
   "foto-my8p755x",
   "ritratto-3",
   "foto-my8p7j3f"
- ]
+ ],
+ "stile": {
+  "posti": {
+   "giu": 2.5,
+   "ink": "#111111"
+  }
+ }
 }
