@@ -264,13 +264,19 @@
    "t": "Percorso giorno per giorno"
   },
   {
-   "t": "Posti scelti sui tuoi gusti, anche fotografici se vuoi"
+   "t": "Mappa digitale con i posti scelti in base alle tue preferenze"
   },
   {
-   "t": "Posti dove alloggiare"
+   "t": "Consigli su dove alloggiare"
+  },
+  {
+   "t": "Come spostarti"
   },
   {
    "t": "Attrazioni da visitare e cibo locale"
+  },
+  {
+   "t": "Cosa prenotare in anticipo, con i link"
   }
  ],
  "photo": [
