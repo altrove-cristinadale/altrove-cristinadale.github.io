@@ -49,7 +49,7 @@
   "heroS": "Posti da vivere, e da fotografare",
   "n_shooting": "Shooting",
   "shT": "Richiedi il tuo shooting",
-  "shP": "Prima di tutto sono una fotografa. Ritratti da soli, in coppia, per la tua attività o durante un viaggio: raccontami cosa hai in mente e lo costruiamo insieme.",
+  "shP": "Reportage, ritratti da soli, in coppia, per la tua attività o durante un viaggio: raccontami cosa hai in mente e lo costruiamo insieme.",
   "shB": "Richiedi il tuo shooting",
   "shL": "Guarda il mio portfolio",
   "h_shooting": "Richiedi il tuo ritratto",
@@ -115,7 +115,7 @@
   ],
   "img.chi": [
    60,
-   80
+   40
   ]
  },
  "order": [
@@ -324,8 +324,8 @@
  ],
  "gal": [
   "ritratto-1",
-  "ritratto-2",
+  "foto-my8p755x",
   "ritratto-3",
-  "ritratto-4"
+  "foto-my8p7j3f"
  ]
 }
