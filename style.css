@@ -224,7 +224,7 @@ main{min-height:calc(100svh - 65px)}
 .ciao p{font-size:18px;line-height:1.6;max-width:52ch;margin:0;text-wrap:pretty}
 .ciao a{text-underline-offset:4px;padding:10px 0}
 
-.posti{display:block;overflow:hidden;border-block:1px solid var(--line);padding:22px 0;color:var(--ink);text-decoration:none}
+.posti{display:block;overflow:hidden;border-top:1px solid var(--line);padding:22px 0;color:var(--ink);text-decoration:none}
 .posti>div{display:flex;width:max-content;animation:posti 60s linear infinite}
 .posti>div>div{display:flex}.posti:hover>div,.posti:focus-visible>div{animation-play-state:paused}
 .posti span{font:italic 500 clamp(32px,4.4vw,56px)/1.15 var(--serif);white-space:nowrap;display:flex;align-items:center}
@@ -242,9 +242,8 @@ footer section{display:flex;flex-direction:column;align-items:flex-start;gap:24p
 @media(prefers-reduced-motion:reduce){.posti>div{animation:none;width:auto}.posti>div>div{flex-wrap:wrap;justify-content:center}.posti>div>div+div{display:none}}
 
 /* colori della prima pagina, presi dal logo */
-.posti{background:#b9dae7;border:0;padding:28px 0}.posti span::after{background:#fff}
-.come{background:#f8f1e4;padding-bottom:clamp(72px,11vh,130px)}.via .pt{stroke:#d5c7ab}.via .ora{stroke:#26343c}
-footer.band{background:#f8f1e4}
+.come{background:#dcecf2;padding-bottom:clamp(72px,11vh,130px)}.via .pt{stroke:#a3c3d0}.via .ora{stroke:#26343c}
+footer.band{background:#dcecf2}
 footer.mare{position:relative;background:#26343c;color:#fff;min-height:min(86svh,720px);display:flex;align-items:flex-end;overflow:hidden}
 footer.mare .in{width:100%}footer.mare .in>*{position:relative;z-index:1}
 footer.mare .in>.photo{position:absolute;inset:0;z-index:0;display:block;aspect-ratio:auto;min-height:0}
