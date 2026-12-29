@@ -224,7 +224,7 @@ main{min-height:calc(100svh - 65px)}
 .ciao p{font-size:18px;line-height:1.6;max-width:52ch;margin:0;text-wrap:pretty}
 .ciao a{text-underline-offset:4px;padding:10px 0}
 
-.posti{display:block;overflow:hidden;border-top:1px solid var(--line);padding:22px 0;color:var(--ink);text-decoration:none}
+.posti{display:block;overflow:hidden;padding:clamp(16px,3vh,32px) 0 clamp(80px,13vh,140px);color:var(--ink);text-decoration:none}
 .posti>div{display:flex;width:max-content;animation:posti 60s linear infinite}
 .posti>div>div{display:flex}.posti:hover>div,.posti:focus-visible>div{animation-play-state:paused}
 .posti span{font:italic 500 clamp(32px,4.4vw,56px)/1.15 var(--serif);white-space:nowrap;display:flex;align-items:center}
